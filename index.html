@@ -426,12 +426,10 @@
        HERO (Full-viewport "Now & Next" landing screen)
     ===================================================================== */
     .hero-fold {
-      min-height: calc(100dvh - 148px - var(--safe-t) - var(--safe-b));
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 20px;
-      padding-bottom: 18px;
+      gap: 16px;
+      padding-bottom: 12px;
     }
 
     .hero {
@@ -784,12 +782,12 @@
       white-space: nowrap;
     }
 
-    /* Desktop Bento Strip (rich above-the-fold info on PC, compact below hero on mobile) */
+    /* Bento Strip (visible on BOTH mobile & PC!) */
     .bento-strip {
-      display: none;
-      grid-template-columns: 1.25fr 0.85fr 1fr;
-      gap: 12px;
-      margin-top: 4px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 2px;
     }
     .bento-card {
       background: var(--surface);
@@ -1856,7 +1854,12 @@
         gap: 20px;
         padding: 12px 0 18px;
       }
-      .bento-strip { display: grid; }
+      .bento-strip {
+        display: grid;
+        grid-template-columns: 1.25fr 0.85fr 1fr;
+        gap: 12px;
+        margin-top: 4px;
+      }
       .scroll-cue { margin-top: 2px; }
       .subj-grid { grid-template-columns: repeat(4, 1fr); }
     }
