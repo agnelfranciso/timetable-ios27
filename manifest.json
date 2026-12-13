@@ -1,6 +1,6 @@
 {
-  "name": "S4 CS Timetable · JEC",
-  "short_name": "S4 CS",
+  "name": "Timetable",
+  "short_name": "Timetable",
   "description": "Smart live timetable viewer for Jyothi Engineering College B.Tech CSE (Cyber Security) IV Semester.",
   "start_url": "./index.html",
   "scope": "./",

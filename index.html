@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#050506" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="S4 CS" />
+  <meta name="apple-mobile-web-app-title" content="Timetable" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>S4 CS · Timetable</title>
+  <title>Timetable</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -480,27 +480,35 @@
     .timeline.no-enter .t-row {
       animation: none !important;
     }
+
     .timeline.no-enter .t-row.live {
       animation: liveGlowBorder 3.2s ease-in-out infinite !important;
     }
+
     .timeline.no-enter .t-row.lab-live {
       animation: labRowGlow 3s ease-in-out infinite !important;
     }
+
     .timeline.no-enter .t-row.lunch-live {
       animation: lunchRowFloat 4.5s ease-in-out infinite !important;
     }
+
     .timeline.no-enter .t-row.pt-live {
       animation: liveGlowBorder 2.2s ease-in-out infinite !important;
     }
+
     #weekHorizontal.no-enter .h-cell {
       animation: none !important;
     }
+
     #weekHorizontal.no-enter .h-cell.live {
       animation: liveGlowBorder 3s ease-in-out infinite !important;
     }
+
     #weekHorizontal.no-enter .h-cell.lab-live {
       animation: labRowGlow 3s ease-in-out infinite !important;
     }
+
     #weekHorizontal.no-enter .h-cell.lunch.live {
       animation: lunchRowFloat 4.5s ease-in-out infinite !important;
     }
@@ -1209,8 +1217,8 @@
       gap: 12px;
     }
 
-    .hero > *,
-    .bento-strip > *,
+    .hero>*,
+    .bento-strip>*,
     .next-card,
     .bento-card {
       min-width: 0;
@@ -1256,6 +1264,28 @@
     }
 
     /* Desktop Bento Strip (rich above-the-fold info on PC, compact below hero on mobile) */
+    /* Extra mobile breathing room above the fold */
+    @media (max-width: 767px) {
+      .hero-fold {
+        gap: 20px;
+        padding-top: 8px;
+        padding-bottom: 18px;
+      }
+
+      .hero-main {
+        padding: 20px 2px 10px;
+      }
+
+      .hero-glance {
+        margin-top: 18px;
+        gap: 9px;
+      }
+
+      .bento-strip {
+        gap: 12px;
+      }
+    }
+
     /* Bento Strip (visible on BOTH mobile & PC!) */
     .bento-strip {
       display: none;
@@ -2537,6 +2567,54 @@
       }
     }
 
+    body[data-mood="morning-bus"] {
+      --mood-glow: rgba(56, 189, 248, 0.18);
+      --mood-glow-2: rgba(99, 102, 241, 0.1);
+    }
+
+    .status-line.morning-bus {
+      color: #38bdf8;
+    }
+
+    .status-line.morning-bus .dot {
+      animation: busPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Enhanced glance pill & stat number hierarchy */
+    .glance-chip {
+      padding: 7px 13px;
+      font-size: 12px;
+      line-height: 1.2;
+      background: rgba(255, 255, 255, 0.035);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .glance-chip strong {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .micro-stats strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      margin-right: 2px;
+    }
+
+    /* Flush sticky header with zero top gap */
+    .shell {
+      padding-top: 0 !important;
+    }
+    .header {
+      top: 0 !important;
+      padding-top: calc(12px + var(--safe-t)) !important;
+      margin-top: 0 !important;
+      background: linear-gradient(180deg, rgba(5, 5, 6, 0.96) 78%, rgba(5, 5, 6, 0)) !important;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -2820,7 +2898,7 @@
 
       .bento-strip {
         display: grid;
-        grid-template-columns: 1.25fr 0.85fr 1fr;
+        grid-template-columns: 1.35fr 0.65fr;
         gap: 12px;
         margin-top: 4px;
       }
@@ -2960,7 +3038,7 @@
               </div>
             </div>
 
-            <div class="bento-card">
+            <div class="bento-card" id="bentoTasksCard" style="display:none;">
               <div class="bento-head">
                 <span>Open Tasks</span>
                 <button type="button" id="bentoTasksBtn">Planner →</button>
@@ -3283,6 +3361,7 @@
     <div class="preset-grid">
       <button class="preset" data-preset="live"><strong>● Live Clock</strong><span>Real system time</span></button>
       <button class="preset" data-preset="mon-am"><strong>Mon 07:30</strong><span>Morning upcoming</span></button>
+      <button class="preset" data-preset="mon-bus"><strong>Mon 08:20</strong><span>Morning bus</span></button>
       <button class="preset" data-preset="tue-live"><strong>Tue 10:15</strong><span>Live: COA (R)</span></button>
       <button class="preset" data-preset="thu-free"><strong>Thu 10:10</strong><span>OS / DBMS Lab</span></button>
       <button class="preset" data-preset="tue-over"><strong>Tue 16:08</strong><span>Bus wait (15m)</span></button>
@@ -3313,15 +3392,6 @@
       <button class="btn btn-white" id="simApply">Go</button>
     </div>
   </aside>
-
-  <!-- TEMP: Remove test button later -->
-  <button class="temp-test-btn" id="tempTestBtn" title="Test different time scenarios (temporary)">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-    Test
-  </button>
 
   <div class="toast" id="toast"></div>
 
@@ -3638,13 +3708,19 @@
           return {
             label: 'Bedtime',
             greeting: pick([
-              `Time to sleep — ${tmrSub} starts at 9:00 AM tomorrow.`,
+              ...(tmrDay === 2 ? [
+                `Sleep well — Tuesday is the heavy one (${tmrSub} at ${f12('09:00')}).`,
+                `Hardest day tomorrow! Recharge for Tuesday’s 6 theory classes.`
+              ] : []),
+              ...(tmrDay === 4 ? [
+                `Easy Thursday tomorrow! Get good sleep and cruise through.`,
+                `Light day ahead — ${tmrSub} at ${f12('09:00')}, then lab & chill afternoon.`
+              ] : []),
+              `Time to sleep — ${tmrSub} starts at ${f12('09:00')} tomorrow.`,
               `Bedtime window! Charge your phone & rest up for ${DAYS[tmrDay]}.`,
-              `Sleep mode on. Tomorrow kicks off with ${tmrSub} at 9:00.`,
-              `It’s past 11 — wrap up & sleep for ${DAYS[tmrDay]}’s classes.`,
-              `Good night soon — ${tmrSub} is first up tomorrow morning.`
+              `Sleep mode on. Tomorrow kicks off with ${tmrSub} at ${f12('09:00')}.`
             ]),
-            title: `Sleep for ${DAYS[tmrDay]}.`
+            title: tmrDay === 2 ? 'Rest up — tough Tuesday.' : (tmrDay === 4 ? 'Sleep well — easy Thursday.' : `Sleep for ${DAYS[tmrDay]}.`)
           };
         }
         return {
@@ -3660,7 +3736,16 @@
         };
       }
 
-      // 3) College Bus Wait (4:00–4:15 PM) & Bus Ride (4:15–5:00 PM) on Mon, Tue, Thu, Fri
+      // 3) Morning Bus to College (8:00–8:40 AM) + Evening Bus Wait (4:00–4:15 PM) & Ride Home (4:15–5:00 PM)
+      if (mode === 'morning-bus') return {
+        label: 'Morning Bus',
+        greeting: pick([
+          'On the bus to college — headphones on, easy morning.',
+          'Rolling to campus! Reaching around ' + f12('08:40') + '.',
+          'Almost there — quick peek at period 1 below.',
+          d === 5 ? 'Friday morning bus! 80m lunch & weekend ahead.' : 'Fresh start. Let’s have a good day at college.'
+        ])
+      };
       if (mode === 'wait') return {
         label: 'Waiting for Bus',
         greeting: pick([
@@ -3771,8 +3856,24 @@
           label: 'Early Wrap · Yay',
           greeting: pick([
             'No Honor/Minor today — free for you bro, yay!',
-            'Wednesday wrapped up at 2:10 PM! Enjoy the bonus afternoon.',
+            'Wednesday wrapped up at 2:10 PM! Plus easy Thursday tomorrow.',
             'Everyone else in Honor/Minor, you’re officially done!'
+          ])
+        };
+        if (d === 2 && h < 19) return {
+          label: 'Tuesday Survived',
+          greeting: pick([
+            'You survived Tuesday! Hardest day of the week is done.',
+            'Heavy Tuesday officially cleared — take a real breather.',
+            'That was the tough one. Smooth sailing into Wed & easy Thu!'
+          ])
+        };
+        if (d === 4 && h < 19) return {
+          label: 'Easy Thursday Done',
+          greeting: pick([
+            'Breezy Thursday wrapped — tomorrow is Friday long lunch!',
+            'Easy day done. Almost at the weekend!',
+            'Smooth Thursday complete. Enjoy your evening.'
           ])
         };
         if (h < 17) return {
@@ -3882,6 +3983,23 @@
           'Step away from the screen for a minute.'
         ])
       };
+      if (d === 2 && h < 13) return {
+        label: 'Tough Tuesday',
+        greeting: pick([
+          'Heavy Tuesday ahead — pace yourself & stay hydrated.',
+          'Hardest day of the week. One period at a time!',
+          '6 theory slots today — lock in, you’ve got this.',
+          'Once Tuesday is done, the rest of the week flies.'
+        ])
+      };
+      if (d === 4 && h < 13) return {
+        label: 'Easy Thursday',
+        greeting: pick([
+          'Easy Thursday vibes — smooth schedule ahead.',
+          'Light theory, hands-on lab, chill afternoon. Nice!',
+          'Taking it easy today. Only 1 theory class all day!'
+        ])
+      };
       if (d === 5 && h < 12) return {
         label: 'Happy Friday',
         greeting: pick([
@@ -3937,35 +4055,42 @@
       const m = now.getHours() * 60 + now.getMinutes();
 
       // College Bus Wait (4:00–4:15 PM) & Bus Ride (4:15–5:00 PM) on Mon, Tue, Thu, Fri
+      // Do NOT show next class details until the bus ride home is over (5:00 PM)!
       const isBusDay = (d === 1 || d === 2 || d === 4 || d === 5);
       if (isBusDay && m >= 960 && m < 975) {
         const nd = d === 5 ? 1 : d + 1;
-        const first = SCHEDULE[nd][0];
         const elapsed = (m - 960) * 60 + now.getSeconds();
         const pct = Math.min(100, Math.max(0, (elapsed / 900) * 100));
         const rem = Math.max(1, Math.ceil((900 - elapsed) / 60));
         return {
           mode: 'wait', label: 'Bus Wait', title: 'Waiting for the bus.',
-          sub: `Bus departs at 4:15 PM · ${rem} min wait left.`,
-          bar: { pct, start: '4:00 PM', mid: `${rem}m to board`, end: '4:15 PM', cls: 'wait' },
+          sub: `Bus departs at ${f12('16:15')} · ${rem} min wait left.`,
+          bar: { pct, start: f12('16:00'), mid: `${rem}m to board`, end: f12('16:15'), cls: 'wait' },
           defDay: nd, heading: DAYS[nd], meta: d === 5 ? 'Monday preview' : 'Tomorrow',
-          cdLabel: 'Bus leaves in', cdDay: '4:15 PM', cdSec: secsUntil(now, d, '16:15'),
-          next: { day: nd, sl: first }, liveActive: false
+          cdLabel: 'Bus leaves in', cdDay: f12('16:15'), cdSec: secsUntil(now, d, '16:15'),
+          next: null, hideNextDetails: true,
+          nextCardTitle: 'College Bus Departure',
+          nextCardSub: `Then ride home until ${f12('17:00')}`,
+          nextCardTime: f12('16:15'),
+          liveActive: false
         };
       }
       if (isBusDay && m >= 975 && m < 1020) {
         const nd = d === 5 ? 1 : d + 1;
-        const first = SCHEDULE[nd][0];
         const elapsed = (m - 975) * 60 + now.getSeconds();
         const pct = Math.min(100, Math.max(0, (elapsed / 2700) * 100));
         const rem = Math.max(1, Math.ceil((2700 - elapsed) / 60));
         return {
           mode: 'bus', label: 'College Bus', title: 'Heading home.',
-          sub: `On the college bus · Reaching around 5:00 PM (${rem}m left).`,
-          bar: { pct, start: '4:15 PM', mid: `${rem}m left`, end: '5:00 PM', cls: 'bus' },
+          sub: `On the college bus · Reaching around ${f12('17:00')} (${rem}m left).`,
+          bar: { pct, start: f12('16:15'), mid: `${rem}m left`, end: f12('17:00'), cls: 'bus' },
           defDay: nd, heading: DAYS[nd], meta: d === 5 ? 'Weekend next' : 'Tomorrow',
-          cdLabel: 'Reaching home in', cdDay: '5:00 PM', cdSec: secsUntil(now, d, '17:00'),
-          next: { day: nd, sl: first }, liveActive: false
+          cdLabel: 'Reaching home in', cdDay: f12('17:00'), cdSec: secsUntil(now, d, '17:00'),
+          next: null, hideNextDetails: true,
+          nextCardTitle: d === 5 ? 'Weekend starts at home' : 'Home time soon',
+          nextCardSub: 'Next class shown after ' + f12('17:00'),
+          nextCardTime: f12('17:00'),
+          liveActive: false
         };
       }
 
@@ -4033,7 +4158,23 @@
         };
       }
 
-      // Weekday 06:00–08:59
+      // Weekday 08:00–08:39 — Morning College Bus arriving at campus
+      if (m >= 480 && m < 520) {
+        const first = SCHEDULE[d][0];
+        const elapsed = (m - 480) * 60 + now.getSeconds();
+        const pct = Math.min(100, Math.max(0, (elapsed / 2400) * 100));
+        const rem = Math.max(1, Math.ceil((2400 - elapsed) / 60));
+        return {
+          mode: 'morning-bus', label: 'Morning Bus', title: 'Bus to college.',
+          sub: `Arriving on campus around ${f12('08:40')} · ${rem}m left.`,
+          bar: { pct, start: f12('08:00'), mid: `${rem}m left`, end: f12('08:40'), cls: 'bus' },
+          defDay: d, heading: DAYS[d], meta: 'Today',
+          cdLabel: 'Reaching campus in', cdDay: f12('08:40'), cdSec: secsUntil(now, d, '08:40'),
+          next: { day: d, sl: first }, liveActive: true
+        };
+      }
+
+      // Weekday 06:00–08:59 (excluding morning bus 08:00–08:39)
       if (m < 540) {
         const first = SCHEDULE[d][0];
         const s = resolve(first);
@@ -4199,10 +4340,6 @@
       if (nextSub && (st.mode === 'live' || st.mode === 'lab' || st.mode === 'pt')) {
         glance.push(`<span class="glance-chip">${st.isContinuous ? 'After block' : 'Next'} <strong>${nextSub.dShort}</strong> at ${f12s(st.next.sl.s)}</span>`);
       }
-      const openT = prefs.tasks.filter(t => !t.done).length;
-      if (openT > 0) {
-        glance.push(`<span class="glance-chip"><strong>${openT}</strong> task${openT > 1 ? 's' : ''}</span>`);
-      }
       document.getElementById('heroGlance').innerHTML = glance.join('');
 
       nextTarget = st.next;
@@ -4215,6 +4352,13 @@
         document.getElementById('nextName').textContent = ns.dName;
         document.getElementById('nextMeta').textContent = `${DAYS[st.next.day].slice(0, 3)} · ${ns.code !== '—' ? ns.code : 'Period'}`;
         document.getElementById('nextTime').textContent = f12(st.next.sl.s);
+      } else if (st.hideNextDetails) {
+        document.getElementById('nextAvatars').innerHTML = '';
+        document.getElementById('nextDot').style.display = 'block';
+        document.getElementById('nextDot').style.setProperty('--dot-color', st.mode === 'bus' ? '#38bdf8' : '#a78bfa');
+        document.getElementById('nextName').textContent = st.nextCardTitle || 'Relax';
+        document.getElementById('nextMeta').textContent = st.nextCardSub || 'Next class shown after ' + f12('17:00');
+        document.getElementById('nextTime').textContent = st.nextCardTime || '';
       }
 
       document.getElementById('tlHeading').textContent = dDay === st.defDay ? st.heading : DAYS[dDay];
@@ -4226,15 +4370,15 @@
       const classes = SCHEDULE[dDay].filter(isCls);
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const done = st.liveActive && dDay === now.getDay() ? classes.filter(x => toMin(x.e) <= nowMin).length : 0;
-      const openTasks = prefs.tasks.filter(t => !t.done).length;
       document.getElementById('microStats').innerHTML = `
         <span><strong>${classes.length}</strong> periods</span>
         <span><strong>${st.liveActive && dDay === now.getDay() ? `${done}/${classes.length}` : '0/' + classes.length}</strong> done</span>
         <span><strong>24</strong> credits</span>
-        <span><strong>${openTasks}</strong> open tasks</span>
       `;
 
-      // Desktop Bento Strip hydration
+      // Desktop & Mobile Bento Strip hydration (hide tomorrow's class lineup during bus wait / ride)
+      const bStrip = document.getElementById('bentoStrip');
+      if (bStrip) bStrip.style.display = st.hideNextDetails ? 'none' : '';
       const bUp = document.getElementById('bentoUpList');
       if (bUp) {
         const isTodayLive = st.liveActive && dDay === now.getDay();
@@ -4404,8 +4548,8 @@
       };
 
       const fmtRange = (s, e) => `${f12s(s)}–${f12s(e)}`;
-      const monThuCols = [['09:00','09:50'],['09:50','10:40'],['10:50','11:40'],['11:40','12:30'],['12:30','13:20'],['13:20','14:10'],['14:20','15:10'],['15:10','16:00']].map(([a,b]) => fmtRange(a,b));
-      const friCols = [['09:00','09:50'],['09:50','10:40'],['10:50','11:40'],['11:40','12:30'],['12:30','13:50'],['13:50','14:30'],['14:40','15:20'],['15:20','16:00']].map(([a,b]) => fmtRange(a,b));
+      const monThuCols = [['09:00', '09:50'], ['09:50', '10:40'], ['10:50', '11:40'], ['11:40', '12:30'], ['12:30', '13:20'], ['13:20', '14:10'], ['14:20', '15:10'], ['15:10', '16:00']].map(([a, b]) => fmtRange(a, b));
+      const friCols = [['09:00', '09:50'], ['09:50', '10:40'], ['10:50', '11:40'], ['11:40', '12:30'], ['12:30', '13:50'], ['13:50', '14:30'], ['14:40', '15:20'], ['15:20', '16:00']].map(([a, b]) => fmtRange(a, b));
 
       const container = document.getElementById('weekHorizontal');
       container.classList.toggle('no-enter', !animateNextWeek);
@@ -4596,7 +4740,6 @@
       document.getElementById('scrim').addEventListener('click', closeAll);
 
       document.getElementById('clockBtn').addEventListener('click', () => openSheet('simSheet'));
-      document.getElementById('tempTestBtn')?.addEventListener('click', () => openSheet('simSheet')); // TEMP: remove later
       document.getElementById('menuBtn').addEventListener('click', () => openSheet('menuSheet'));
       document.getElementById('openPrefsFromSubj').addEventListener('click', () => openSheet('menuSheet'));
       document.getElementById('menuSim').addEventListener('click', () => openSheet('simSheet'));
@@ -4665,6 +4808,7 @@
       const presets = {
         'live': null,
         'mon-am': { day: 1, min: 450 },
+        'mon-bus': { day: 1, min: 500 },
         'tue-live': { day: 2, min: 615 },
         'thu-free': { day: 4, min: 610 },
         'tue-over': { day: 2, min: 968 },

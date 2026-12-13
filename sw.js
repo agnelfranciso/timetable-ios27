@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jec-s4-cs-v2';
+const CACHE_NAME = 'jec-s4-cs-v3';
 const ASSETS = [
   './',
   './index.html',

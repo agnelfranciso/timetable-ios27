@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="in.ac.jecc.s4cs.timetable" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>S4 CS Timetable</name>
+    <name>Timetable</name>
     <description>Jyothi Engineering College — B.Tech CSE (Cyber Security) IV Semester Timetable</description>
     <author href="https://www.jecc.ac.in/">S4 CSE Cyber Security</author>
     <content src="index.html" />

@@ -1,6 +1,6 @@
 {
   "name": "s4-cs-timetable",
-  "displayName": "S4 CS Timetable",
+  "displayName": "Timetable",
   "version": "1.0.0",
   "description": "JEC IV Semester CSE (Cyber Security) Timetable App",
   "private": true,
