@@ -3220,6 +3220,14 @@
       <small>.ics</small>
     </button>
 
+    <div class="menu-section-label">Clock Format</div>
+    <div style="padding:0 12px 6px;">
+      <select id="clockFmtSel">
+        <option value="12">12-hour (9:00 AM / 2:30 PM)</option>
+        <option value="24">24-hour (09:00 / 14:30)</option>
+      </select>
+    </div>
+
     <div class="menu-section-label" style="margin-top:8px;">PE-1 Elective</div>
     <div style="padding:0 12px 6px;">
       <select id="peSelect">
@@ -3404,6 +3412,7 @@
       pe: 'unspecified',
       monLab: 'both',
       thuLab: 'both',
+      clockFmt: '12',
       tasks: [
         { id: 1, text: 'Confirm assigned PE-1 elective (Blockchain vs AI & ML)', subject: 'ELE 1', done: false },
         { id: 2, text: 'Check Monday & Thursday lab batch', subject: 'OS Lab', done: false }
@@ -3437,8 +3446,17 @@
        HELPERS
     ===================================================================== */
     const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-    const f12 = (t) => { let [h, m] = t.split(':').map(Number); const a = h >= 12 ? 'PM' : 'AM'; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${a}`; };
-    const f12s = (t) => { let [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')}`; };
+    const f12 = (t) => {
+      let [h, m] = t.split(':').map(Number);
+      if (prefs.clockFmt === '24') return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      const a = h >= 12 ? 'PM' : 'AM';
+      return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${a}`;
+    };
+    const f12s = (t) => {
+      let [h, m] = t.split(':').map(Number);
+      if (prefs.clockFmt === '24') return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      return `${h % 12 || 12}:${String(m).padStart(2, '0')}`;
+    };
     const isCls = (sl) => !['BREAK', 'LUNCH', 'FREE'].includes(sl.r);
     const isBreakRow = (sl) => sl.r === 'BREAK' || sl.r === 'LUNCH';
     /* Minimal crisp icons per hour type */
@@ -4107,12 +4125,13 @@
       const now = getNow();
       const st = getStatus(now);
 
-      document.getElementById('clockText').textContent = `${DAYS[now.getDay()].slice(0, 3)} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+      const is24 = prefs.clockFmt === '24';
+      document.getElementById('clockText').textContent = `${DAYS[now.getDay()].slice(0, 3)} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !is24 })}`;
       document.getElementById('clockBtn').classList.toggle('sim', Boolean(sim));
 
       const strip = document.getElementById('simStrip');
       strip.classList.toggle('show', Boolean(sim));
-      if (sim) document.getElementById('simStripText').textContent = `Simulated: ${DAYS[now.getDay()]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+      if (sim) document.getElementById('simStripText').textContent = `Simulated: ${DAYS[now.getDay()]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !is24 })}`;
 
       // Smooth 1s updates (no forced reflow or animation restart)
       document.getElementById('cdLabel').textContent = st.cdLabel;
@@ -4133,7 +4152,7 @@
       }
 
       const dDay = pickedDay ?? st.defDay;
-      const sig = `${now.getDay()}|${now.getHours()}:${now.getMinutes()}|${dDay}|${prefs.pe}|${prefs.monLab}|${prefs.thuLab}|${Object.keys(prefs.notes).length}|${prefs.tasks.filter(t => !t.done).length}`;
+      const sig = `${now.getDay()}|${now.getHours()}:${now.getMinutes()}|${dDay}|${prefs.pe}|${prefs.monLab}|${prefs.thuLab}|${prefs.clockFmt}|${Object.keys(prefs.notes).length}|${prefs.tasks.filter(t => !t.done).length}`;
       if (sig === lastSig) return;
       lastSig = sig;
 
@@ -4384,8 +4403,9 @@
         }).join('');
       };
 
-      const monThuCols = ['9:00–9:50', '9:50–10:40', '10:50–11:40', '11:40–12:30', '12:30–1:20', '1:20–2:10', '2:20–3:10', '3:10–4:00'];
-      const friCols = ['9:00–9:50', '9:50–10:40', '10:50–11:40', '11:40–12:30', '12:30–1:50', '1:50–2:30', '2:40–3:20', '3:20–4:00'];
+      const fmtRange = (s, e) => `${f12s(s)}–${f12s(e)}`;
+      const monThuCols = [['09:00','09:50'],['09:50','10:40'],['10:50','11:40'],['11:40','12:30'],['12:30','13:20'],['13:20','14:10'],['14:20','15:10'],['15:10','16:00']].map(([a,b]) => fmtRange(a,b));
+      const friCols = [['09:00','09:50'],['09:50','10:40'],['10:50','11:40'],['11:40','12:30'],['12:30','13:50'],['13:50','14:30'],['14:40','15:20'],['15:20','16:00']].map(([a,b]) => fmtRange(a,b));
 
       const container = document.getElementById('weekHorizontal');
       container.classList.toggle('no-enter', !animateNextWeek);
@@ -4601,6 +4621,17 @@
         if (v) prefs.notes[drawerKey] = v; else delete prefs.notes[drawerKey];
         save(); lastSig = ''; tick(); toast(v ? 'Note saved' : 'Note cleared');
       });
+
+      const cfSel = document.getElementById('clockFmtSel');
+      if (cfSel) {
+        cfSel.value = prefs.clockFmt || '12';
+        cfSel.addEventListener('change', (e) => {
+          prefs.clockFmt = e.target.value;
+          save(); lastSig = ''; tick();
+          if (view === 'week') renderWeek();
+          toast(prefs.clockFmt === '24' ? '24-hour clock enabled' : '12-hour clock enabled');
+        });
+      }
 
       // Prefs selects
       const peSel = document.getElementById('peSelect');
