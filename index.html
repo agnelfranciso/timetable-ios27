@@ -477,6 +477,34 @@
       }
     }
 
+    .timeline.no-enter .t-row {
+      animation: none !important;
+    }
+    .timeline.no-enter .t-row.live {
+      animation: liveGlowBorder 3.2s ease-in-out infinite !important;
+    }
+    .timeline.no-enter .t-row.lab-live {
+      animation: labRowGlow 3s ease-in-out infinite !important;
+    }
+    .timeline.no-enter .t-row.lunch-live {
+      animation: lunchRowFloat 4.5s ease-in-out infinite !important;
+    }
+    .timeline.no-enter .t-row.pt-live {
+      animation: liveGlowBorder 2.2s ease-in-out infinite !important;
+    }
+    #weekHorizontal.no-enter .h-cell {
+      animation: none !important;
+    }
+    #weekHorizontal.no-enter .h-cell.live {
+      animation: liveGlowBorder 3s ease-in-out infinite !important;
+    }
+    #weekHorizontal.no-enter .h-cell.lab-live {
+      animation: labRowGlow 3s ease-in-out infinite !important;
+    }
+    #weekHorizontal.no-enter .h-cell.lunch.live {
+      animation: lunchRowFloat 4.5s ease-in-out infinite !important;
+    }
+
     .swap-anim {
       animation: moodSwap 0.42s var(--ease) both;
     }
@@ -3402,6 +3430,8 @@
     let drawerKey = null;
     let nextTarget = null;
     let lastSig = '';
+    let animateNextTimeline = true;
+    let animateNextWeek = true;
 
     /* =====================================================================
        HELPERS
@@ -4084,17 +4114,10 @@
       strip.classList.toggle('show', Boolean(sim));
       if (sim) document.getElementById('simStripText').textContent = `Simulated: ${DAYS[now.getDay()]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}`;
 
-      // Smooth 1s updates + subtle countdown pulse
+      // Smooth 1s updates (no forced reflow or animation restart)
       document.getElementById('cdLabel').textContent = st.cdLabel;
       document.getElementById('cdDay').textContent = st.cdDay;
-      const cdEl = document.getElementById('cdValue');
-      const nextCd = fmtCD(st.cdSec);
-      if (cdEl.textContent !== nextCd) {
-        cdEl.textContent = nextCd;
-        cdEl.classList.remove('cd-tick');
-        void cdEl.offsetWidth;
-        cdEl.classList.add('cd-tick');
-      }
+      document.getElementById('cdValue').textContent = fmtCD(st.cdSec);
 
       const barWrap = document.getElementById('liveBar');
       if (st.bar) {
@@ -4253,6 +4276,7 @@
       el.innerHTML = WEEKDAYS.map(d => `<button class="pill-btn ${d === active ? 'active' : ''} ${d === target ? 'target' : ''}" data-d="${d}">${DAYS[d].slice(0, 3)}</button>`).join('');
       el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         pickedDay = Number(b.dataset.d);
+        animateNextTimeline = true;
         lastSig = '';
         tick();
       }));
@@ -4260,6 +4284,8 @@
 
     function renderTimeline(day, now, st) {
       const el = document.getElementById('timeline');
+      el.classList.toggle('no-enter', !animateNextTimeline);
+      animateNextTimeline = false;
       const curMin = now.getHours() * 60 + now.getMinutes();
       const liveToday = st.liveActive && day === now.getDay();
       const nextIdx = liveToday
@@ -4362,6 +4388,8 @@
       const friCols = ['9:00–9:50', '9:50–10:40', '10:50–11:40', '11:40–12:30', '12:30–1:50', '1:50–2:30', '2:40–3:20', '3:20–4:00'];
 
       const container = document.getElementById('weekHorizontal');
+      container.classList.toggle('no-enter', !animateNextWeek);
+      animateNextWeek = false;
       container.innerHTML = `
         <div class="swipe-hint"><span>Swipe horizontally to view all periods</span><span>↔</span></div>
         <div class="h-scroll">
@@ -4510,7 +4538,7 @@
       view = v;
       document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
       document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === `view-${v}`));
-      if (v === 'week') renderWeek();
+      if (v === 'week') { animateNextWeek = true; renderWeek(); }
       if (v === 'subjects') renderSubjects();
       if (v === 'planner') renderTasks();
       window.scrollTo({ top: 0, behavior: 'smooth' });
