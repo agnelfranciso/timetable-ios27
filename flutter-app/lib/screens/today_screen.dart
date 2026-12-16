@@ -39,6 +39,8 @@ class TodayScreen extends StatelessWidget {
         isDark ? const Color(0xFF161618) : const Color(0xFFFFFFFF);
     final chipBg =
         isDark ? const Color(0xFF232326) : const Color(0xFFEEEEF2);
+    final borderColor =
+        isDark ? const Color(0xFF262629) : const Color(0xFFE5E5EA);
 
     final targetSlots = TimetableData.schedule[status.defaultDay] ?? [];
     final classCount =
