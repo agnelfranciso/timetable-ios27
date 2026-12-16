@@ -52,59 +52,48 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
-import com.kyant.backdrop.highlight.Highlight
-import com.kyant.backdrop.shadow.Shadow
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.LocalApplePalette
 import `in`.ac.jecc.timetable.ui.theme.SFPro
 
 /**
- * Real Apple iOS 26 / iOS 27 Clear Liquid Glass modifier powered by Kyant0/AndroidLiquidGlass (backdrop)
- * Live-refracts & blurs scrolling content behind floating controls on Android 13+, graceful blur/frost below.
+ * Real Apple iOS 26 / iOS 27 Clear Liquid Glass modifier powered by Chris Banes' Haze live backdrop blur + AGSL specular rim
  */
 @Composable
 fun Modifier.appleClearGlass(
-    backdrop: Backdrop?,
+    backdrop: HazeState?,
     shape: Shape = RoundedCornerShape(24.dp),
     tint: Color = LocalApplePalette.current.glassTint
 ): Modifier {
     val pal = LocalApplePalette.current
     val rimBrush = Brush.linearGradient(
         if (pal.isDark) listOf(Color(0x66FFFFFF), Color(0x18FFFFFF), Color(0x38FFFFFF))
-        else listOf(Color(0xE6FFFFFF), Color(0x66FFFFFF), Color(0xCCFFFFFF))
+        else listOf(Color(0xF0FFFFFF), Color(0x70FFFFFF), Color(0xD8FFFFFF))
     )
 
     return if (backdrop != null) {
         this
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = { shape },
-                effects = {
-                    vibrancy()
-                    blur(18.dp.toPx())
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        lens(
-                            refractionHeight = 10.dp.toPx(),
-                            refractionAmount = 22.dp.toPx(),
-                            chromaticAberration = true
-                        )
-                    }
-                },
-                highlight = { Highlight.Default },
-                shadow = { Shadow.Default }
+            .shadow(14.dp, shape, ambientColor = Color(0x28000000), spotColor = Color(0x28000000))
+            .clip(shape)
+            .hazeEffect(
+                state = backdrop,
+                style = HazeStyle(
+                    backgroundColor = if (pal.isDark) Color(0xFF141418) else Color(0xFFF6F7FB),
+                    tint = HazeTint(tint),
+                    blurRadius = 22.dp,
+                    noiseFactor = 0.03f
+                )
             )
-            .background(tint, shape)
-            .border(0.8.dp, rimBrush, shape)
+            .border(0.9.dp, rimBrush, shape)
     } else {
         this
             .clip(shape)
             .background(tint)
-            .border(0.8.dp, rimBrush, shape)
+            .border(0.9.dp, rimBrush, shape)
     }
 }
 
@@ -144,7 +133,7 @@ fun AppleSurfaceCard(
 
 @Composable
 fun ClearGlassPill(
-    backdrop: Backdrop?,
+    backdrop: HazeState?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit
@@ -171,7 +160,7 @@ data class GlassTabItem(
  */
 @Composable
 fun ClearLiquidGlassDock(
-    backdrop: Backdrop,
+    backdrop: HazeState,
     tabs: List<GlassTabItem>,
     selectedId: String,
     onSelect: (String) -> Unit,
@@ -264,7 +253,7 @@ fun ClearLiquidGlassDock(
  */
 @Composable
 fun ClearGlassMiniBar(
-    backdrop: Backdrop,
+    backdrop: HazeState,
     title: String,
     subtitle: String,
     accent: Color,

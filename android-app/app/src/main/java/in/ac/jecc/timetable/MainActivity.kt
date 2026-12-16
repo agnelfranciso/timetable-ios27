@@ -45,8 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.layerBackdrop
-import com.kyant.backdrop.rememberLayerBackdrop
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import `in`.ac.jecc.timetable.logic.TimeEngine
 import `in`.ac.jecc.timetable.model.PeriodSlot
 import `in`.ac.jecc.timetable.model.PrefsStore
@@ -127,15 +127,15 @@ fun TimetableApp(
         )
     }
 
-    // Kyant0/AndroidLiquidGlass live backdrop capturer
-    val backdrop = rememberLayerBackdrop()
+    // Haze live backdrop blur capturer for Clear Liquid Glass
+    val backdrop = rememberHazeState()
 
     Box(modifier = Modifier.fillMaxSize().background(pal.bg)) {
-        // 1. Captured Content Layer (refracted & blurred behind floating Clear Liquid Glass controls!)
+        // 1. Captured Content Layer (blurred & refracted behind floating Clear Liquid Glass controls!)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .layerBackdrop(backdrop)
+                .hazeSource(state = backdrop)
                 .background(pal.bg)
         ) {
             // Soft sky / mood wash at the top (matching Apple Visited Places & Listen Now)
