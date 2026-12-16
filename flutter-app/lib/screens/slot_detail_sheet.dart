@@ -77,6 +77,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
   }
 
   Future<void> _saveNote() async {
+    FocusScope.of(context).unfocus();
     await widget.store.saveNote(
       widget.dayIndex,
       widget.slot.start,
@@ -241,17 +242,35 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
               style: TextStyle(color: primaryText, fontSize: 15),
             ),
             const SizedBox(height: 12),
-            SizedBox(
+            GlassButton.custom(
+              onTap: _saveNote,
               width: double.infinity,
-              child: GlassButton(
-                onTap: _saveNote,
-                icon: Icon(
-                  _saved
-                      ? CupertinoIcons.checkmark_circle_fill
-                      : CupertinoIcons.doc_text,
-                  size: 18,
-                ),
-                label: _saved ? 'Saved' : 'Save Note',
+              height: 48,
+              style: GlassButtonStyle.prominent,
+              tintColor: _saved
+                  ? const Color(0xFF30D158)
+                  : const Color(0xFF0A84FF),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _saved
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.doc_text,
+                    size: 18,
+                    color: CupertinoColors.white,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _saved ? 'Saved' : 'Save Note',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.white,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

@@ -182,18 +182,11 @@ class TodayScreen extends StatelessWidget {
                     ),
                     if (status.progress != null) ...[
                       const SizedBox(height: 16),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: Container(
-                          height: 5,
-                          color: chipBg,
-                          child: FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor:
-                                status.progress!.pct.clamp(0.0, 1.0),
-                            child: Container(color: status.mood.accent),
-                          ),
-                        ),
+                      _AnimatedTimeProgressBar(
+                        progress: status.progress!.pct.clamp(0.0, 1.0),
+                        accent: status.mood.accent,
+                        trackColor: chipBg,
+                        reduceMotion: prefs.reduceMotion,
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -553,6 +546,149 @@ class _MetaPill extends StatelessWidget {
           color: fg,
         ),
       ),
+    );
+  }
+}
+
+class _AnimatedTimeProgressBar extends StatefulWidget {
+  final double progress;
+  final Color accent;
+  final Color trackColor;
+  final bool reduceMotion;
+
+  const _AnimatedTimeProgressBar({
+    required this.progress,
+    required this.accent,
+    required this.trackColor,
+    required this.reduceMotion,
+  });
+
+  @override
+  State<_AnimatedTimeProgressBar> createState() =>
+      _AnimatedTimeProgressBarState();
+}
+
+class _AnimatedTimeProgressBarState extends State<_AnimatedTimeProgressBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmer;
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmer = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+    if (!widget.reduceMotion) _shimmer.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedTimeProgressBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reduceMotion && _shimmer.isAnimating) {
+      _shimmer.stop();
+    } else if (!widget.reduceMotion && !_shimmer.isAnimating) {
+      _shimmer.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _shimmer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxW = constraints.maxWidth;
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: widget.progress.clamp(0.0, 1.0)),
+          duration: widget.reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) {
+            final fillW = (maxW * value).clamp(0.0, maxW);
+            return SizedBox(
+              height: 10,
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Container(
+                    height: 6,
+                    width: maxW,
+                    decoration: BoxDecoration(
+                      color: widget.trackColor,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  if (fillW > 0)
+                    AnimatedBuilder(
+                      animation: _shimmer,
+                      builder: (context, _) {
+                        final t = _shimmer.value;
+                        return Container(
+                          height: 6,
+                          width: fillW,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(99),
+                            gradient: widget.reduceMotion
+                                ? null
+                                : LinearGradient(
+                                    begin: Alignment(-1.5 + t * 3.0, 0),
+                                    end: Alignment(-0.5 + t * 3.0, 0),
+                                    colors: [
+                                      widget.accent,
+                                      Color.lerp(
+                                        widget.accent,
+                                        CupertinoColors.white,
+                                        0.45,
+                                      )!,
+                                      widget.accent,
+                                    ],
+                                  ),
+                            color: widget.reduceMotion ? widget.accent : null,
+                            boxShadow: [
+                              BoxShadow(
+                                color: widget.accent.withValues(alpha: 0.45),
+                                blurRadius: 8,
+                                spreadRadius: 0.5,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  if (fillW > 4)
+                    Positioned(
+                      left: (fillW - 5).clamp(0.0, maxW - 10),
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: CupertinoColors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.accent,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: widget.accent.withValues(alpha: 0.6),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
