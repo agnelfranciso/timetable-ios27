@@ -153,8 +153,8 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
               surfaceStyle: GlassSurfaceStyle.solid,
               children: [
                 GlassListTile(
-                  leading: const Icon(CupertinoIcons.clock, size: 20),
-                  title: const Text('Duration'),
+                  leading: Icon(CupertinoIcons.clock, size: 20, color: secondaryText),
+                  title: Text('Duration', style: TextStyle(color: primaryText)),
                   trailing: Text(
                     '$duration min',
                     style: TextStyle(color: secondaryText),
@@ -162,8 +162,8 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                 ),
                 if (widget.resolved.subject.code.isNotEmpty)
                   GlassListTile(
-                    leading: const Icon(CupertinoIcons.number, size: 20),
-                    title: const Text('Course Code'),
+                    leading: Icon(CupertinoIcons.number, size: 20, color: secondaryText),
+                    title: Text('Course Code', style: TextStyle(color: primaryText)),
                     trailing: Text(
                       '${widget.resolved.subject.nba} · ${widget.resolved.subject.code}',
                       style: TextStyle(color: secondaryText),
@@ -171,8 +171,8 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                   ),
                 if (widget.resolved.subject.credits > 0)
                   GlassListTile(
-                    leading: const Icon(CupertinoIcons.star, size: 20),
-                    title: const Text('Credits'),
+                    leading: Icon(CupertinoIcons.star, size: 20, color: secondaryText),
+                    title: Text('Credits', style: TextStyle(color: primaryText)),
                     trailing: Text(
                       '${widget.resolved.subject.credits}',
                       style: TextStyle(color: secondaryText),
@@ -180,8 +180,8 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                   ),
                 if (widget.resolved.note.isNotEmpty)
                   GlassListTile(
-                    leading: const Icon(CupertinoIcons.tag, size: 20),
-                    title: const Text('Session Type'),
+                    leading: Icon(CupertinoIcons.tag, size: 20, color: secondaryText),
+                    title: Text('Session Type', style: TextStyle(color: primaryText)),
                     trailing: Text(
                       widget.resolved.note,
                       style: TextStyle(color: secondaryText),
@@ -211,7 +211,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                         size: 32,
                         borderColor: surfaceBg,
                       ),
-                      title: Text(name),
+                      title: Text(name, style: TextStyle(color: primaryText)),
                     ),
                 ],
               ),

@@ -43,13 +43,15 @@ class _WeekScreenState extends State<WeekScreen> {
             ? const [5]
             : const [1, 2, 3, 4, 5];
 
+    final topPad = MediaQuery.paddingOf(context).top + 60;
+
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(16, topPad, 16, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               GlassSegmentedControl(

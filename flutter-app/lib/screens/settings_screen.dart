@@ -21,9 +21,11 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
+    final primaryText = isDark ? CupertinoColors.white : CupertinoColors.black;
     final secondaryText = isDark
         ? const Color(0xFF98989F)
         : CupertinoColors.systemGrey;
+    final topPad = MediaQuery.paddingOf(context).top + 60;
 
     final presets = <({String label, DateTime time})>[
       (label: 'Mon 08:20 (Bus In)', time: DateTime(2026, 12, 14, 8, 20)),
@@ -45,79 +47,75 @@ class SettingsScreen extends StatelessWidget {
       ),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(16, topPad, 16, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               _sectionHeader('APPEARANCE & CLOCK', secondaryText),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
                 children: [
-                  GlassListTile(
-                    leading: const Icon(CupertinoIcons.moon_fill, size: 18),
-                    title: const Text('Dark Liquid Glass'),
-                    trailing: GlassSwitch(
-                      value: prefs.isDark,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(isDark: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.moon_fill,
+                    title: 'Dark Liquid Glass',
+                    value: prefs.isDark,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) => onUpdatePrefs(prefs.copyWith(isDark: v)),
                   ),
-                  GlassListTile(
-                    leading: const Icon(CupertinoIcons.clock, size: 18),
-                    title: const Text('24-Hour Clock'),
-                    trailing: GlassSwitch(
-                      value: prefs.is24Hour,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(is24Hour: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.clock,
+                    title: '24-Hour Clock',
+                    value: prefs.is24Hour,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) =>
+                        onUpdatePrefs(prefs.copyWith(is24Hour: v)),
                   ),
-                  GlassListTile(
-                    leading: const Icon(CupertinoIcons.timer, size: 18),
-                    title: const Text('Countdown Seconds'),
-                    trailing: GlassSwitch(
-                      value: prefs.showSeconds,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(showSeconds: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.timer,
+                    title: 'Countdown Seconds',
+                    value: prefs.showSeconds,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) =>
+                        onUpdatePrefs(prefs.copyWith(showSeconds: v)),
                   ),
-                  GlassListTile(
-                    leading: const Icon(CupertinoIcons.person_crop_circle,
-                        size: 18),
-                    title: const Text('Faculty Avatars'),
-                    trailing: GlassSwitch(
-                      value: prefs.showAvatars,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(showAvatars: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.person_crop_circle,
+                    title: 'Faculty Avatars',
+                    value: prefs.showAvatars,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) =>
+                        onUpdatePrefs(prefs.copyWith(showAvatars: v)),
                   ),
-                  GlassListTile(
-                    leading:
-                        const Icon(CupertinoIcons.list_bullet, size: 18),
-                    title: const Text('Compact Rows'),
-                    trailing: GlassSwitch(
-                      value: prefs.compactRows,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(compactRows: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.list_bullet,
+                    title: 'Compact Rows',
+                    value: prefs.compactRows,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) =>
+                        onUpdatePrefs(prefs.copyWith(compactRows: v)),
                   ),
-                  GlassListTile(
-                    leading: const Icon(CupertinoIcons.bus, size: 18),
-                    title: const Text('College Bus Mode'),
-                    subtitle: const Text('8:00–8:40 AM & 4:00–5:00 PM'),
-                    trailing: GlassSwitch(
-                      value: prefs.busMode,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(busMode: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.bus,
+                    title: 'College Bus Mode',
+                    subtitle: '8:00–8:40 AM & 4:00–5:00 PM',
+                    value: prefs.busMode,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) =>
+                        onUpdatePrefs(prefs.copyWith(busMode: v)),
                   ),
-                  GlassListTile(
-                    leading:
-                        const Icon(CupertinoIcons.sparkles, size: 18),
-                    title: const Text('Reduce Motion'),
-                    trailing: GlassSwitch(
-                      value: prefs.reduceMotion,
-                      onChanged: (v) =>
-                          onUpdatePrefs(prefs.copyWith(reduceMotion: v)),
-                    ),
+                  _switchTile(
+                    icon: CupertinoIcons.sparkles,
+                    title: 'Reduce Motion',
+                    value: prefs.reduceMotion,
+                    primaryText: primaryText,
+                    secondaryText: secondaryText,
+                    onChanged: (v) =>
+                        onUpdatePrefs(prefs.copyWith(reduceMotion: v)),
                   ),
                 ],
               ),
@@ -170,9 +168,15 @@ class SettingsScreen extends StatelessWidget {
                 surfaceStyle: GlassSurfaceStyle.solid,
                 children: [
                   GlassListTile(
-                    leading: const Icon(CupertinoIcons.arrow_counterclockwise,
-                        size: 18),
-                    title: const Text('Use Live System Time'),
+                    leading: Icon(
+                      CupertinoIcons.arrow_counterclockwise,
+                      size: 18,
+                      color: secondaryText,
+                    ),
+                    title: Text(
+                      'Use Live System Time',
+                      style: TextStyle(color: primaryText),
+                    ),
                     trailing: Icon(
                       simulatedTime == null
                           ? CupertinoIcons.checkmark_circle_fill
@@ -185,8 +189,15 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   for (final preset in presets)
                     GlassListTile(
-                      leading: const Icon(CupertinoIcons.clock_fill, size: 16),
-                      title: Text(preset.label),
+                      leading: Icon(
+                        CupertinoIcons.clock_fill,
+                        size: 16,
+                        color: secondaryText,
+                      ),
+                      title: Text(
+                        preset.label,
+                        style: TextStyle(color: primaryText),
+                      ),
                       trailing: Icon(
                         simulatedTime == preset.time
                             ? CupertinoIcons.checkmark_circle_fill
@@ -224,6 +235,25 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  GlassListTile _switchTile({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required bool value,
+    required Color primaryText,
+    required Color secondaryText,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return GlassListTile(
+      leading: Icon(icon, size: 18, color: secondaryText),
+      title: Text(title, style: TextStyle(color: primaryText)),
+      subtitle: subtitle != null
+          ? Text(subtitle, style: TextStyle(fontSize: 12, color: secondaryText))
+          : null,
+      trailing: GlassSwitch(value: value, onChanged: onChanged),
     );
   }
 

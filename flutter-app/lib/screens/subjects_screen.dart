@@ -20,13 +20,15 @@ class SubjectsScreen extends StatelessWidget {
     final borderColor =
         isDark ? const Color(0xFF262629) : const Color(0xFFE5E5EA);
 
+    final topPad = MediaQuery.paddingOf(context).top + 60;
+
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(16, topPad, 16, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               Container(
@@ -108,14 +110,40 @@ class SubjectsScreen extends StatelessWidget {
                 surfaceStyle: GlassSurfaceStyle.solid,
                 children: [
                   GlassListTile(
-                    leading: const Icon(CupertinoIcons.person_2, size: 18),
-                    title: const Text('Class Coordinators'),
-                    subtitle: const Text('Ms. Urmila M M · Ms. Geetha P V'),
+                    leading: Icon(
+                      CupertinoIcons.person_2,
+                      size: 18,
+                      color: secondaryText,
+                    ),
+                    title: Text(
+                      'Class Coordinators',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: primaryText,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Ms. Urmila M M · Ms. Geetha P V',
+                      style: TextStyle(fontSize: 12, color: secondaryText),
+                    ),
                   ),
                   GlassListTile(
-                    leading: const Icon(CupertinoIcons.calendar, size: 18),
-                    title: const Text('Timetable Coordinator'),
-                    subtitle: const Text('Ms. Sagna L T'),
+                    leading: Icon(
+                      CupertinoIcons.calendar,
+                      size: 18,
+                      color: secondaryText,
+                    ),
+                    title: Text(
+                      'Timetable Coordinator',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: primaryText,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Ms. Sagna L T',
+                      style: TextStyle(fontSize: 12, color: secondaryText),
+                    ),
                   ),
                 ],
               ),

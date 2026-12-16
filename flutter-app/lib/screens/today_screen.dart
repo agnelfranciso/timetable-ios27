@@ -45,6 +45,7 @@ class TodayScreen extends StatelessWidget {
     final nextResolved = status.nextSlot != null
         ? TimetableData.resolve(status.nextSlot!.$2, prefs)
         : null;
+    final topPad = MediaQuery.paddingOf(context).top + 60;
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
@@ -52,7 +53,7 @@ class TodayScreen extends StatelessWidget {
       ),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(16, topPad, 16, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               if (isDemoMode)
@@ -343,7 +344,9 @@ class TodayScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                status.nextCardTitle,
+                                status.nextCardTitle.isNotEmpty
+                                    ? status.nextCardTitle
+                                    : (nextResolved?.displayName ?? ''),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -352,7 +355,15 @@ class TodayScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${status.nextCardTime} · ${status.nextCardSub}',
+                                () {
+                                  final t = status.nextCardTime.isNotEmpty
+                                      ? status.nextCardTime
+                                      : '${TimeEngine.formatTime(status.nextSlot!.$2.start, prefs.is24Hour)} – ${TimeEngine.formatTime(status.nextSlot!.$2.end, prefs.is24Hour)}';
+                                  final s = status.nextCardSub.isNotEmpty
+                                      ? status.nextCardSub
+                                      : (nextResolved?.subject.code ?? '');
+                                  return s.isNotEmpty ? '$t · $s' : t;
+                                }(),
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: secondaryText,
