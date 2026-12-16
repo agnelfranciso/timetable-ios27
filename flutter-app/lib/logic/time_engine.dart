@@ -457,7 +457,7 @@ class TimeEngine {
               : (d == 2
                   ? 'Tough Tuesday — 6 theory slots today, one period at a time!'
                   : (d == 4 ? 'Easy Thursday — light theory & smooth afternoon.' : (d == 5 ? 'Happy Friday — 80-min lunch & weekend ahead!' : 'Focus mode on. Doing great so far.'))));
-      final contText = isCont && nextCls != null ? ' · Continues until ${formatTime(nextCls.end, is24)}' : '';
+      final contText = isCont ? ' · Continues until ${formatTime(nextCls.end, is24)}' : '';
       return AppStatus(
         mood: mood,
         badge: isPt ? 'PT Hour' : (isLab ? 'Lab Session' : (isCont ? '2-Hr Block · Live' : 'Live Now')),
