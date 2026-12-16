@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -338,13 +339,162 @@ fun AppleSwitch(
             .padding(2.dp),
         contentAlignment = Alignment.CenterStart
     ) {
-        Box(
-            modifier = Modifier
-                .offset(x = thumbOffset)
-                .size(26.dp)
-                .shadow(4.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Color.White)
-        )
+    Box(
+        modifier = Modifier
+            .offset(x = thumbOffset)
+            .size(26.dp)
+            .shadow(4.dp, CircleShape)
+            .clip(CircleShape)
+            .background(Color.White)
+    )
+}
+
+/**
+ * Animated Apple Music Equalizer Bars for active live class
+ */
+@Composable
+fun AppleEqualizerBars(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "eq")
+    val b1 by inf.animateFloat(
+        initialValue = 0.35f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(420),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "eq1"
+    )
+    val b2 by inf.animateFloat(
+        initialValue = 0.9f, targetValue = 0.3f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(360),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "eq2"
+    )
+    val b3 by inf.animateFloat(
+        initialValue = 0.45f, targetValue = 0.95f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(500),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "eq3"
+    )
+    Row(
+        modifier = modifier.height(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        listOf(b1, b2, b3).forEach { h ->
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .fillMaxHeight(h)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+        }
     }
 }
+
+/**
+ * Apple Music iOS 26 Floating "Now Playing" Liquid Glass Mini-Bar (.tabViewBottomAccessory)
+ */
+@Composable
+fun LiquidGlassMiniBar(
+    title: String,
+    subtitle: String,
+    accent: Color,
+    progressPct: Float?,
+    badgeText: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 18.dp)
+            .fillMaxWidth()
+            .appleElasticTap(onClick)
+            .shadow(18.dp, RoundedCornerShape(22.dp), ambientColor = Color.Black, spotColor = Color.Black)
+            .appleLiquidGlassSurface(
+                shape = RoundedCornerShape(22.dp),
+                tint = Color(0xEB18181E),
+                rimColor = Color(0x58FFFFFF),
+                cornerRadiusDp = 22.dp
+            )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            // Mini Apple Music Album-Art Tile
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.35f))
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (progressPct != null) {
+                    AppleEqualizerBars(color = Color.White)
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                    )
+                }
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+                Text(
+                    text = subtitle,
+                    color = AppleColors.SecondaryLabel,
+                    fontSize = 11.5.sp,
+                    maxLines = 1
+                )
+            }
+
+            Text(
+                text = badgeText,
+                color = accent,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = 0.16f))
+                    .padding(horizontal = 9.dp, vertical = 4.dp)
+            )
+        }
+        if (progressPct != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.5.dp)
+                    .background(Color(0x18FFFFFF))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progressPct.coerceIn(0f, 1f))
+                        .height(2.5.dp)
+                        .background(accent)
+                )
+            }
+        }
+    }
+}
+

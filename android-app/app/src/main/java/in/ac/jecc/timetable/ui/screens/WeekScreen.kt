@@ -71,7 +71,7 @@ fun WeekScreen(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(top = 8.dp, bottom = 112.dp),
+            .padding(top = 8.dp, bottom = 178.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("Weekly Matrix", style = AppleType.Title1)

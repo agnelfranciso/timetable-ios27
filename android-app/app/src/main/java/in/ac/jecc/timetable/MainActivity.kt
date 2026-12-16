@@ -45,6 +45,7 @@ import `in`.ac.jecc.timetable.model.PeriodSlot
 import `in`.ac.jecc.timetable.model.PrefsStore
 import `in`.ac.jecc.timetable.model.TimetableData
 import `in`.ac.jecc.timetable.ui.glass.GlassTabItem
+import `in`.ac.jecc.timetable.ui.glass.LiquidGlassMiniBar
 import `in`.ac.jecc.timetable.ui.glass.LiquidGlassPill
 import `in`.ac.jecc.timetable.ui.glass.LiquidGlassTabBar
 import `in`.ac.jecc.timetable.ui.screens.SettingsSheet
@@ -216,15 +217,43 @@ fun TimetableApp(prefsStore: PrefsStore) {
             }
         }
 
-        // Floating Apple iOS 26 Liquid Glass Bottom Tab Dock
-        LiquidGlassTabBar(
-            tabs = tabs,
-            selectedId = currentTab,
-            onSelect = { currentTab = it },
+        // Floating Apple Music iOS 26 Now Playing Mini-Bar + Liquid Glass Bottom Tab Dock
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-        )
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            val miniTarget = status.liveSlot?.let { (now.get(Calendar.DAY_OF_WEEK) - 1) to it } ?: status.nextSlot
+            val miniTitle = when {
+                status.liveSlot != null -> TimetableData.resolve(status.liveSlot, prefs).displayName
+                status.hideNextDetails -> status.title
+                miniTarget != null -> TimetableData.resolve(miniTarget.second, prefs).displayName
+                else -> status.title
+            }
+            val miniSub = when {
+                status.liveSlot != null -> status.progress?.mid ?: status.badge
+                status.hideNextDetails -> status.subtitle
+                miniTarget != null -> "${TimetableData.dayNames[miniTarget.first].take(3)} · ${TimeEngine.formatTime(miniTarget.second.start, prefs.is24Hour)}"
+                else -> status.badge
+            }
+            val miniBadge = if (status.liveSlot != null) status.badge else TimeEngine.formatCountdown(status.countdownSec)
+
+            LiquidGlassMiniBar(
+                title = miniTitle,
+                subtitle = miniSub,
+                accent = status.mood.accent,
+                progressPct = status.progress?.pct,
+                badgeText = miniBadge,
+                onClick = miniTarget?.let { { inspectedSlot = it } }
+            )
+
+            LiquidGlassTabBar(
+                tabs = tabs,
+                selectedId = currentTab,
+                onSelect = { currentTab = it }
+            )
+        }
     }
 
     // Slot Detail Sheet

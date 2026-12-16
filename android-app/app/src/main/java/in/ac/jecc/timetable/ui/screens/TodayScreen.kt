@@ -47,6 +47,7 @@ import `in`.ac.jecc.timetable.model.SlotType
 import `in`.ac.jecc.timetable.model.TimetableData
 import `in`.ac.jecc.timetable.model.UserPrefs
 import `in`.ac.jecc.timetable.ui.components.FacultyAvatarStack
+import `in`.ac.jecc.timetable.ui.glass.AppleEqualizerBars
 import `in`.ac.jecc.timetable.ui.glass.LiquidGlassCard
 import `in`.ac.jecc.timetable.ui.glass.LiquidGlassPill
 import `in`.ac.jecc.timetable.ui.glass.appleElasticTap
@@ -100,7 +101,7 @@ fun TodayScreen(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(top = 8.dp, bottom = 112.dp),
+            .padding(top = 8.dp, bottom = 178.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. Apple Liquid Glass Hero Section
@@ -289,60 +290,90 @@ fun TodayScreen(
             }
         }
 
-        // 3. Bento Widgets (hidden during bus wait/ride so next classes stay tucked away)
+        // 3. Apple Music "Top Picks" Horizontal Artwork Carousel (hidden during bus wait/ride)
         if (!status.hideNextDetails) {
             val upcoming = slots.filter {
                 TimetableData.isClassSlot(it) && (!isLiveToday || TimeEngine.toMin(it.start) >= curMin)
-            }.ifEmpty { classSlots }.take(3)
+            }.ifEmpty { classSlots }.take(4)
 
-            LiquidGlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = (if (isLiveToday) "COMING UP TODAY" else "${TimetableData.dayNames[displayDay].uppercase()} LINEUP"),
-                        style = AppleType.Caption
-                    )
-                    Text(
-                        text = "Full week →",
-                        style = AppleType.Footnote.copy(color = AppleColors.Blue),
-                        modifier = Modifier.clickable { onOpenWeek() }
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    upcoming.forEach { sl ->
-                        val res = TimetableData.resolve(sl, prefs)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0x14FFFFFF))
-                                .appleElasticTap { onOpenSlot(displayDay, sl) }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(res.subject.color)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (isLiveToday) "Up Next Today" else "${TimetableData.dayNames[displayDay]} Picks",
+                    style = AppleType.Title2
+                )
+                Text(
+                    text = "Full week →",
+                    style = AppleType.Footnote.copy(color = AppleColors.Blue, fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.clickable { onOpenWeek() }
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                upcoming.forEach { sl ->
+                    val res = TimetableData.resolve(sl, prefs)
+                    val isCardLive = isLiveToday && curMin in TimeEngine.toMin(sl.start) until TimeEngine.toMin(sl.end)
+                    Column(
+                        modifier = Modifier
+                            .width(156.dp)
+                            .height(172.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        res.subject.color.copy(alpha = 0.42f),
+                                        Color(0xFF14141A)
+                                    )
+                                )
                             )
+                            .appleElasticTap { onOpenSlot(displayDay, sl) }
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "${TimeEngine.formatTimeShort(sl.start, prefs.is24Hour)}–${TimeEngine.formatTimeShort(sl.end, prefs.is24Hour)}",
+                                style = AppleType.Caption.copy(color = Color.White, fontWeight = FontWeight.SemiBold)
+                            )
+                            if (isCardLive) {
+                                AppleEqualizerBars(color = AppleColors.Green)
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = res.displayShort,
-                                style = AppleType.Body.copy(fontWeight = FontWeight.Medium),
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
+                                style = AppleType.Title2.copy(fontSize = 18.sp),
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${TimeEngine.formatTimeShort(sl.start, prefs.is24Hour)} – ${TimeEngine.formatTimeShort(sl.end, prefs.is24Hour)}",
-                                style = AppleType.Footnote,
-                                color = AppleColors.TertiaryLabel
+                                text = res.subject.code,
+                                style = AppleType.Caption.copy(color = AppleColors.SecondaryLabel),
+                                maxLines = 1
                             )
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            FacultyAvatarStack(facultyNames = res.subject.facultyList, size = 24.dp)
+                            if (res.subject.credits > 0) {
+                                Text("${res.subject.credits} cr", style = AppleType.Caption.copy(color = AppleColors.SecondaryLabel))
+                            }
                         }
                     }
                 }
@@ -474,12 +505,16 @@ fun TodayScreen(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = slotIcon(sl, res.subject.type),
-                            contentDescription = null,
-                            tint = if (isPast && !isBreak) AppleColors.TertiaryLabel else res.subject.color,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        if (isLive && !isBreak) {
+                            AppleEqualizerBars(color = res.subject.color)
+                        } else {
+                            Icon(
+                                imageVector = slotIcon(sl, res.subject.type),
+                                contentDescription = null,
+                                tint = if (isPast && !isBreak) AppleColors.TertiaryLabel else res.subject.color,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
