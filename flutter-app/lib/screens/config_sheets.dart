@@ -620,17 +620,23 @@ class _NotifyClassesBodyState extends State<_NotifyClassesBody> {
   }
 
   Future<void> _confirmAndSave() async {
+    if (_saving) return;
     setState(() => _saving = true);
-    if (_enabled) {
-      await NotificationService.instance.requestPermission();
+    var count = 0;
+    try {
+      if (_enabled) {
+        await NotificationService.instance.requestPermission();
+      }
+      final next = widget.prefs.copyWith(
+        notifyEnabled: _enabled,
+        notifyMinutesBefore: _minutes.round(),
+        notifyBreaks: _includeBreaks,
+      );
+      widget.onUpdatePrefs(next);
+      count = await NotificationService.instance.syncSchedule(next);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    final next = widget.prefs.copyWith(
-      notifyEnabled: _enabled,
-      notifyMinutesBefore: _minutes.round(),
-      notifyBreaks: _includeBreaks,
-    );
-    widget.onUpdatePrefs(next);
-    final count = await NotificationService.instance.syncSchedule(next);
     if (!mounted) return;
     Navigator.of(context).pop();
 
@@ -638,7 +644,9 @@ class _NotifyClassesBodyState extends State<_NotifyClassesBody> {
       context: context,
       title: _enabled ? 'Class Alerts Enabled' : 'Class Alerts Paused',
       message: _enabled
-          ? 'Scheduled $count weekly reminders (${_minutes.round()} min before each session).'
+          ? (count > 0
+              ? 'Scheduled $count weekly reminders (${_minutes.round()} min before each session).'
+              : 'Saved (${_minutes.round()} min before each session).')
           : 'All scheduled class notifications have been cleared.',
       actions: [
         GlassConfirmationDialogAction(

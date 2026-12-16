@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'logic/time_engine.dart';
 import 'models/timetable_data.dart';
 import 'screens/settings_screen.dart';
@@ -117,16 +118,75 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
-  Future<void> _syncFromNeon() async {
+  Future<void> _syncFromNeon({bool showPrompts = true}) async {
+    final prevVersion = TimetableData.dataVersion;
     final res = await NeonSyncService.instance.syncAll();
     if (!mounted) return;
+
+    var dataUpdated = false;
     if (res.timetableConfig != null) {
+      final remoteVer =
+          int.tryParse('${res.timetableConfig!['data_version'] ?? 1}') ?? 1;
+      if (remoteVer > prevVersion) {
+        dataUpdated = true;
+      }
       TimetableData.applyRemoteConfig(res.timetableConfig!);
       await widget.store.saveCachedTimetable(res.timetableConfig!);
     }
+
     setState(() {
       if (res.latestRelease != null) _latestRelease = res.latestRelease;
     });
+
+    if (!showPrompts || !mounted) return;
+
+    final rel = res.latestRelease;
+    if (rel != null && rel.buildNumber > NeonSyncService.currentBuildNumber) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showGlassConfirmationDialog(
+          context: context,
+          title: 'App Update Available (v${rel.version})',
+          message: rel.releaseNotes.isNotEmpty
+              ? rel.releaseNotes
+              : 'A new version of Timetable is ready to install.',
+          actions: [
+            GlassConfirmationDialogAction(
+              label: 'Install Update',
+              isPrimary: true,
+              onPressed: () {
+                final uri = Uri.tryParse(rel.apkUrl);
+                if (uri != null) {
+                  launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+            ),
+            if (!rel.forceUpdate)
+              GlassConfirmationDialogAction(
+                label: 'Later',
+                onPressed: () {},
+              ),
+          ],
+        );
+      });
+    } else if (dataUpdated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showGlassConfirmationDialog(
+          context: context,
+          title: 'Timetable Updated',
+          message:
+              'Synced ${TimetableData.semesterLabel} (Data v${TimetableData.dataVersion}) from Neon.',
+          actions: [
+            GlassConfirmationDialogAction(
+              label: 'Got It',
+              isPrimary: true,
+              onPressed: () {},
+            ),
+          ],
+        );
+      });
+    }
   }
 
   @override
