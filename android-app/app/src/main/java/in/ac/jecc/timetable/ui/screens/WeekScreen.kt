@@ -38,10 +38,11 @@ import `in`.ac.jecc.timetable.model.PeriodSlot
 import `in`.ac.jecc.timetable.model.SlotType
 import `in`.ac.jecc.timetable.model.TimetableData
 import `in`.ac.jecc.timetable.model.UserPrefs
-import `in`.ac.jecc.timetable.ui.glass.LiquidGlassCard
+import `in`.ac.jecc.timetable.ui.glass.AppleSurfaceCard
 import `in`.ac.jecc.timetable.ui.glass.appleElasticTap
 import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.AppleType
+import `in`.ac.jecc.timetable.ui.theme.LocalApplePalette
 import java.util.Calendar
 
 private enum class WeekFilter(val label: String) {
@@ -54,6 +55,7 @@ fun WeekScreen(
     prefs: UserPrefs,
     onOpenSlot: (Int, PeriodSlot) -> Unit
 ) {
+    val pal = LocalApplePalette.current
     var filter by remember { mutableStateOf(WeekFilter.ALL) }
     val curDay = now.get(Calendar.DAY_OF_WEEK) - 1
     val curMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
@@ -71,10 +73,10 @@ fun WeekScreen(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(top = 8.dp, bottom = 178.dp),
+            .padding(top = 4.dp, bottom = 182.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("Weekly Matrix", style = AppleType.Title1)
+        Text("Week", style = AppleType.LargeTitle.copy(color = pal.label))
 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             WeekFilter.entries.forEach { f ->
@@ -82,7 +84,7 @@ fun WeekScreen(
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(if (active) Color.White else Color(0x18FFFFFF))
+                        .background(if (active) pal.label else pal.surface)
                         .clickable { filter = f }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
@@ -90,40 +92,31 @@ fun WeekScreen(
                         text = f.label,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (active) Color.Black else AppleColors.SecondaryLabel
+                        color = if (active) pal.bg else pal.secondaryLabel
                     )
                 }
             }
         }
 
         // Horizontal Mon–Thu Matrix
-        LiquidGlassCard {
-            Text("MONDAY – THURSDAY · SWIPE →", style = AppleType.Caption)
+        AppleSurfaceCard {
+            Text("MONDAY – THURSDAY · SWIPE →", style = AppleType.Caption.copy(color = pal.tertiaryLabel))
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                // Sticky Day Column
-                Column(modifier = Modifier.width(58.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.width(54.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(modifier = Modifier.height(26.dp), contentAlignment = Alignment.CenterStart) {
-                        Text("Day", style = AppleType.Caption)
+                        Text("Day", style = AppleType.Caption.copy(color = pal.tertiaryLabel))
                     }
                     listOf(1, 2, 3, 4).forEach { d ->
-                        Box(
-                            modifier = Modifier
-                                .height(62.dp)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
+                        Box(modifier = Modifier.height(62.dp).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                             Text(
                                 text = TimetableData.dayNames[d].take(3),
-                                style = AppleType.Headline.copy(
-                                    color = if (d == curDay) AppleColors.Green else AppleColors.Label
-                                )
+                                style = AppleType.Headline.copy(color = if (d == curDay) pal.accentGreen else pal.label)
                             )
                         }
                     }
                 }
 
-                // Scrollable Period Columns
                 Column(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -133,7 +126,7 @@ fun WeekScreen(
                             Box(modifier = Modifier.width(106.dp).height(26.dp), contentAlignment = Alignment.CenterStart) {
                                 Text(
                                     "${TimeEngine.formatTimeShort(s, prefs.is24Hour)}–${TimeEngine.formatTimeShort(e, prefs.is24Hour)}",
-                                    style = AppleType.Caption
+                                    style = AppleType.Caption.copy(color = pal.tertiaryLabel)
                                 )
                             }
                         }
@@ -146,20 +139,18 @@ fun WeekScreen(
         }
 
         // Horizontal Friday Row (shifted PM timings)
-        LiquidGlassCard {
-            Text("FRIDAY · SHIFTED AFTERNOON TIMINGS (80M LUNCH)", style = AppleType.Caption)
+        AppleSurfaceCard {
+            Text("FRIDAY · SHIFTED AFTERNOON TIMINGS (80M LUNCH)", style = AppleType.Caption.copy(color = pal.tertiaryLabel))
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.width(58.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.width(54.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(modifier = Modifier.height(26.dp), contentAlignment = Alignment.CenterStart) {
-                        Text("Day", style = AppleType.Caption)
+                        Text("Day", style = AppleType.Caption.copy(color = pal.tertiaryLabel))
                     }
                     Box(modifier = Modifier.height(62.dp), contentAlignment = Alignment.CenterStart) {
                         Text(
                             text = "Fri",
-                            style = AppleType.Headline.copy(
-                                color = if (curDay == 5) AppleColors.Green else AppleColors.Label
-                            )
+                            style = AppleType.Headline.copy(color = if (curDay == 5) pal.accentGreen else pal.label)
                         )
                     }
                 }
@@ -172,7 +163,7 @@ fun WeekScreen(
                             Box(modifier = Modifier.width(106.dp).height(26.dp), contentAlignment = Alignment.CenterStart) {
                                 Text(
                                     "${TimeEngine.formatTimeShort(s, prefs.is24Hour)}–${TimeEngine.formatTimeShort(e, prefs.is24Hour)}",
-                                    style = AppleType.Caption
+                                    style = AppleType.Caption.copy(color = pal.tertiaryLabel)
                                 )
                             }
                         }
@@ -193,15 +184,13 @@ private fun HorizontalDayRow(
     filter: WeekFilter,
     onOpenSlot: (Int, PeriodSlot) -> Unit
 ) {
+    val pal = LocalApplePalette.current
     val slots = TimetableData.schedule.getValue(day).filter { it.ref != "BREAK" }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         slots.forEach { sl ->
             val res = TimetableData.resolve(sl, prefs)
             val dur = TimeEngine.toMin(sl.end) - TimeEngine.toMin(sl.start)
-            val cols = when {
-                (sl.ref == "COMBOLAB" || sl.ref == "SKILL") && dur > 100 -> 3
-                else -> 1
-            }
+            val cols = if ((sl.ref == "COMBOLAB" || sl.ref == "SKILL") && dur > 100) 3 else 1
             val cellWidth = (106 * cols + 6 * (cols - 1)).dp
             val isLunch = sl.ref == "LUNCH"
             val isLive = day == curDay && curMin in TimeEngine.toMin(sl.start) until TimeEngine.toMin(sl.end)
@@ -220,15 +209,12 @@ private fun HorizontalDayRow(
                     .clip(RoundedCornerShape(14.dp))
                     .background(
                         when {
-                            isLive -> res.subject.color.copy(alpha = 0.22f)
-                            isLunch -> Color(0x0DFFFFFF)
-                            else -> Color(0x18FFFFFF)
+                            isLive -> res.subject.color.copy(alpha = 0.2f)
+                            isLunch -> pal.bg.copy(alpha = 0.45f)
+                            else -> pal.bg
                         }
                     )
-                    .then(
-                        if (isLive) Modifier.border(1.dp, res.subject.color.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-                        else Modifier
-                    )
+                    .then(if (isLive) Modifier.border(1.2.dp, res.subject.color, RoundedCornerShape(14.dp)) else Modifier)
                     .then(if (!isLunch) Modifier.appleElasticTap { onOpenSlot(day, sl) } else Modifier)
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 contentAlignment = if (isLunch) Alignment.Center else Alignment.CenterStart
@@ -236,23 +222,15 @@ private fun HorizontalDayRow(
                 if (isLunch) {
                     Text(
                         text = if (day == 5) "Lunch · 80m" else "Lunch",
-                        style = AppleType.Caption.copy(color = if (isLive) AppleColors.Orange else AppleColors.TertiaryLabel)
+                        style = AppleType.Caption.copy(color = if (isLive) AppleColors.Orange else pal.tertiaryLabel)
                     )
                 } else {
                     Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(res.subject.color)
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(res.subject.color))
                             Text(
                                 text = res.displayShort,
-                                style = AppleType.Footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                                style = AppleType.Footnote.copy(color = pal.label, fontWeight = FontWeight.SemiBold),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -260,7 +238,7 @@ private fun HorizontalDayRow(
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = if (isLive) "● LIVE" else if (cols > 1) "${TimeEngine.formatTimeShort(sl.start, prefs.is24Hour)}–${TimeEngine.formatTimeShort(sl.end, prefs.is24Hour)}" else res.subject.code,
-                            style = AppleType.Caption.copy(color = if (isLive) res.subject.color else AppleColors.TertiaryLabel),
+                            style = AppleType.Caption.copy(color = if (isLive) res.subject.color else pal.tertiaryLabel),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

@@ -18,12 +18,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,27 +45,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kyant.backdrop.layerBackdrop
+import com.kyant.backdrop.rememberLayerBackdrop
 import `in`.ac.jecc.timetable.logic.TimeEngine
 import `in`.ac.jecc.timetable.model.PeriodSlot
 import `in`.ac.jecc.timetable.model.PrefsStore
 import `in`.ac.jecc.timetable.model.TimetableData
+import `in`.ac.jecc.timetable.model.UserPrefs
+import `in`.ac.jecc.timetable.ui.glass.ClearGlassMiniBar
+import `in`.ac.jecc.timetable.ui.glass.ClearGlassPill
+import `in`.ac.jecc.timetable.ui.glass.ClearLiquidGlassDock
 import `in`.ac.jecc.timetable.ui.glass.GlassTabItem
-import `in`.ac.jecc.timetable.ui.glass.LiquidGlassMiniBar
-import `in`.ac.jecc.timetable.ui.glass.LiquidGlassPill
-import `in`.ac.jecc.timetable.ui.glass.LiquidGlassTabBar
 import `in`.ac.jecc.timetable.ui.screens.SettingsSheet
 import `in`.ac.jecc.timetable.ui.screens.SlotDetailSheet
 import `in`.ac.jecc.timetable.ui.screens.SubjectsScreen
 import `in`.ac.jecc.timetable.ui.screens.TodayScreen
 import `in`.ac.jecc.timetable.ui.screens.WeekScreen
-import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.AppleLiquidGlassTheme
 import `in`.ac.jecc.timetable.ui.theme.AppleType
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Tune
+import `in`.ac.jecc.timetable.ui.theme.LocalApplePalette
 import kotlinx.coroutines.delay
 import java.util.Calendar
 
@@ -68,22 +71,30 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
         )
         val prefsStore = PrefsStore(this)
 
         setContent {
-            AppleLiquidGlassTheme {
-                TimetableApp(prefsStore)
+            var prefs by remember { mutableStateOf(prefsStore.load()) }
+            AppleLiquidGlassTheme(isDark = prefs.isDark) {
+                TimetableApp(prefs = prefs, prefsStore = prefsStore, onUpdatePrefs = {
+                    prefs = it
+                    prefsStore.save(it)
+                })
             }
         }
     }
 }
 
 @Composable
-fun TimetableApp(prefsStore: PrefsStore) {
-    var prefs by remember { mutableStateOf(prefsStore.load()) }
+fun TimetableApp(
+    prefs: UserPrefs,
+    prefsStore: PrefsStore,
+    onUpdatePrefs: (UserPrefs) -> Unit
+) {
+    val pal = LocalApplePalette.current
     var now by remember { mutableStateOf(Calendar.getInstance()) }
     var currentTab by remember { mutableStateOf("today") }
     var selectedDay by remember { mutableStateOf<Int?>(null) }
@@ -102,10 +113,10 @@ fun TimetableApp(prefsStore: PrefsStore) {
         TimeEngine.compute(now, prefs)
     }
 
-    val ambientGlow by animateColorAsState(
-        targetValue = status.mood.accent.copy(alpha = 0.22f),
+    val topTint by animateColorAsState(
+        targetValue = status.mood.accent.copy(alpha = if (pal.isDark) 0.22f else 0.16f),
         animationSpec = tween(1200),
-        label = "ambientGlow"
+        label = "topTint"
     )
 
     val tabs = remember {
@@ -116,108 +127,85 @@ fun TimetableApp(prefsStore: PrefsStore) {
         )
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppleColors.Background)
-    ) {
-        // Apple iOS 26 Ambient Mood Aura
+    // Kyant0/AndroidLiquidGlass live backdrop capturer
+    val backdrop = rememberLayerBackdrop()
+
+    Box(modifier = Modifier.fillMaxSize().background(pal.bg)) {
+        // 1. Captured Content Layer (refracted & blurred behind floating Clear Liquid Glass controls!)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(ambientGlow, Color.Transparent),
-                        radius = 950f
-                    )
-                )
-        )
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Flush Edge-to-Edge Apple Liquid Glass Top Bar
-            Row(
+                .layerBackdrop(backdrop)
+                .background(pal.bg)
+        ) {
+            // Soft sky / mood wash at the top (matching Apple Visited Places & Listen Now)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xF5000000), Color(0xCC000000), Color.Transparent)
-                        )
-                    )
-                    .statusBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text("Timetable", style = AppleType.Headline)
-                    Text("CSE · Cyber Security", style = AppleType.Caption)
-                }
+                    .height(260.dp)
+                    .background(Brush.verticalGradient(listOf(topTint, Color.Transparent)))
+            )
 
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Top Bar with Clear Glass Clock Pill
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = "CSE · Cyber Security",
+                        style = AppleType.Footnote.copy(color = pal.secondaryLabel, fontWeight = FontWeight.SemiBold)
+                    )
                     val dayShort = TimetableData.dayNames[now.get(Calendar.DAY_OF_WEEK) - 1].take(3)
                     val hhmm = "%02d:%02d".format(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
-                    LiquidGlassPill {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(status.mood.accent)
-                        )
+                    ClearGlassPill(backdrop = null) {
+                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(status.mood.accent))
                         Text(
                             text = "$dayShort ${TimeEngine.formatTime(hhmm, prefs.is24Hour)}",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AppleColors.SecondaryLabel
-                        )
-                    }
-
-                    LiquidGlassPill(onClick = { showSettings = true }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = "Settings",
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
+                            fontWeight = FontWeight.SemiBold,
+                            color = pal.label
                         )
                     }
                 }
-            }
 
-            // Animated Screen Switcher
-            Box(modifier = Modifier.weight(1f)) {
-                AnimatedContent(
-                    targetState = currentTab,
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
-                    label = "tabContent"
-                ) { tab ->
-                    when (tab) {
-                        "today" -> TodayScreen(
-                            now = now,
-                            status = status,
-                            prefs = prefs,
-                            prefsStore = prefsStore,
-                            selectedDay = selectedDay,
-                            onSelectDay = { selectedDay = it },
-                            onOpenSlot = { d, s -> inspectedSlot = d to s },
-                            onOpenWeek = { currentTab = "week" }
-                        )
-                        "week" -> WeekScreen(
-                            now = now,
-                            prefs = prefs,
-                            onOpenSlot = { d, s -> inspectedSlot = d to s }
-                        )
-                        "subjects" -> SubjectsScreen(
-                            prefs = prefs,
-                            onOpenSettings = { showSettings = true }
-                        )
+                Box(modifier = Modifier.weight(1f)) {
+                    AnimatedContent(
+                        targetState = currentTab,
+                        transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) },
+                        label = "tabContent"
+                    ) { tab ->
+                        when (tab) {
+                            "today" -> TodayScreen(
+                                now = now,
+                                status = status,
+                                prefs = prefs,
+                                prefsStore = prefsStore,
+                                selectedDay = selectedDay,
+                                onSelectDay = { selectedDay = it },
+                                onOpenSlot = { d, s -> inspectedSlot = d to s },
+                                onOpenWeek = { currentTab = "week" }
+                            )
+                            "week" -> WeekScreen(
+                                now = now,
+                                prefs = prefs,
+                                onOpenSlot = { d, s -> inspectedSlot = d to s }
+                            )
+                            "subjects" -> SubjectsScreen(
+                                prefs = prefs,
+                                onOpenSettings = { showSettings = true }
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // Floating Apple Music iOS 26 Now Playing Mini-Bar + Liquid Glass Bottom Tab Dock
+        // 2. Floating Clear Liquid Glass Mini-Bar + Dock (live refracting content underneath!)
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -239,7 +227,8 @@ fun TimetableApp(prefsStore: PrefsStore) {
             }
             val miniBadge = if (status.liveSlot != null) status.badge else TimeEngine.formatCountdown(status.countdownSec)
 
-            LiquidGlassMiniBar(
+            ClearGlassMiniBar(
+                backdrop = backdrop,
                 title = miniTitle,
                 subtitle = miniSub,
                 accent = status.mood.accent,
@@ -248,15 +237,17 @@ fun TimetableApp(prefsStore: PrefsStore) {
                 onClick = miniTarget?.let { { inspectedSlot = it } }
             )
 
-            LiquidGlassTabBar(
+            ClearLiquidGlassDock(
+                backdrop = backdrop,
                 tabs = tabs,
                 selectedId = currentTab,
-                onSelect = { currentTab = it }
+                onSelect = { currentTab = it },
+                actionIcon = Icons.Rounded.Tune,
+                onActionClick = { showSettings = true }
             )
         }
     }
 
-    // Slot Detail Sheet
     inspectedSlot?.let { (d, s) ->
         SlotDetailSheet(
             day = d,
@@ -268,14 +259,10 @@ fun TimetableApp(prefsStore: PrefsStore) {
         )
     }
 
-    // Apple Settings Sheet
     if (showSettings) {
         SettingsSheet(
             prefs = prefs,
-            onUpdatePrefs = {
-                prefs = it
-                prefsStore.save(it)
-            },
+            onUpdatePrefs = onUpdatePrefs,
             onDismiss = { showSettings = false }
         )
     }

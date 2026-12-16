@@ -54,7 +54,8 @@ data class UserPrefs(
     val pe: PeElective = PeElective.UNSPECIFIED,
     val monLab: LabChoice = LabChoice.BOTH,
     val thuLab: LabChoice = LabChoice.BOTH,
-    val is24Hour: Boolean = false
+    val is24Hour: Boolean = false,
+    val isDark: Boolean = false
 )
 
 object TimetableData {
@@ -232,7 +233,8 @@ class PrefsStore(context: Context) {
         pe = PeElective.entries.firstOrNull { it.id == sp.getString("pe", "unspecified") } ?: PeElective.UNSPECIFIED,
         monLab = LabChoice.entries.firstOrNull { it.id == sp.getString("monLab", "both") } ?: LabChoice.BOTH,
         thuLab = LabChoice.entries.firstOrNull { it.id == sp.getString("thuLab", "both") } ?: LabChoice.BOTH,
-        is24Hour = sp.getBoolean("is24Hour", false)
+        is24Hour = sp.getBoolean("is24Hour", false),
+        isDark = sp.getBoolean("isDark", false)
     )
 
     fun save(prefs: UserPrefs) {
@@ -241,6 +243,7 @@ class PrefsStore(context: Context) {
             .putString("monLab", prefs.monLab.id)
             .putString("thuLab", prefs.thuLab.id)
             .putBoolean("is24Hour", prefs.is24Hour)
+            .putBoolean("isDark", prefs.isDark)
             .apply()
     }
 
