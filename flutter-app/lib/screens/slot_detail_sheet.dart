@@ -152,6 +152,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
             const SizedBox(height: 16),
             GlassGroupedSection(
               surfaceStyle: GlassSurfaceStyle.solid,
+              margin: EdgeInsets.zero,
               children: [
                 GlassListTile(
                   leading: Icon(CupertinoIcons.clock, size: 20, color: secondaryText),
@@ -204,6 +205,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
               const SizedBox(height: 8),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
                 children: [
                   for (final name in widget.resolved.subject.facultyList)
                     GlassListTile(

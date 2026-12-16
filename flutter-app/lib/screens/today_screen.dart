@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
 import '../widgets/faculty_avatars.dart';
+import 'config_sheets.dart';
 import 'slot_detail_sheet.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -13,6 +14,7 @@ class TodayScreen extends StatelessWidget {
   final bool isDemoMode;
   final VoidCallback onOpenTester;
   final VoidCallback onNoteChanged;
+  final ValueChanged<UserPrefs> onUpdatePrefs;
 
   const TodayScreen({
     super.key,
@@ -23,6 +25,7 @@ class TodayScreen extends StatelessWidget {
     required this.isDemoMode,
     required this.onOpenTester,
     required this.onNoteChanged,
+    required this.onUpdatePrefs,
   });
 
   @override
@@ -38,7 +41,14 @@ class TodayScreen extends StatelessWidget {
         isDark ? const Color(0xFF232326) : const Color(0xFFEEEEF2);
 
     final targetSlots = TimetableData.schedule[status.defaultDay] ?? [];
-    final classCount = targetSlots.where(TimetableData.isClassSlot).length;
+    final classCount =
+        targetSlots.where((s) => TimetableData.isClassSlot(s, prefs)).length;
+    final labCount = targetSlots
+        .where((s) => TimetableData.resolve(s, prefs).subject.type == SlotType.lab)
+        .length;
+    final wrapTime = status.defaultDay == 3 && !prefs.hasHonorMinor
+        ? TimeEngine.formatTime('14:10', prefs.is24Hour)
+        : TimeEngine.formatTime('16:00', prefs.is24Hour);
     final liveResolved = status.liveSlot != null
         ? TimetableData.resolve(status.liveSlot!, prefs)
         : null;
@@ -271,6 +281,107 @@ class TodayScreen extends StatelessWidget {
                 ),
               ),
 
+              // iOS-style 3-card Glance Strip (equal width, symmetrically aligned)
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _GlanceStatTile(
+                      icon: CupertinoIcons.book_fill,
+                      iconColor: const Color(0xFF0A84FF),
+                      label: 'Sessions',
+                      value: '$classCount',
+                      cardBg: cardBg,
+                      borderColor: borderColor,
+                      primaryText: primaryText,
+                      secondaryText: secondaryText,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _GlanceStatTile(
+                      icon: CupertinoIcons.lab_flask,
+                      iconColor: const Color(0xFF30D158),
+                      label: labCount > 0 ? 'Lab Block' : 'Format',
+                      value: labCount > 0
+                          ? '$labCount×'
+                          : (status.defaultDay == 5 ? '80m Lunch' : 'Theory'),
+                      cardBg: cardBg,
+                      borderColor: borderColor,
+                      primaryText: primaryText,
+                      secondaryText: secondaryText,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _GlanceStatTile(
+                      icon: CupertinoIcons.flag_fill,
+                      iconColor: const Color(0xFFFF9F0A),
+                      label: 'Wrap-Up',
+                      value: wrapTime,
+                      cardBg: cardBg,
+                      borderColor: borderColor,
+                      primaryText: primaryText,
+                      secondaryText: secondaryText,
+                    ),
+                  ),
+                ],
+              ),
+
+              // 2-card Quick Commute & Notify Row (equal width, interactive popups)
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => showBusConfiguratorSheet(
+                        context: context,
+                        prefs: prefs,
+                        onUpdatePrefs: onUpdatePrefs,
+                      ),
+                      child: _QuickActionCard(
+                        icon: CupertinoIcons.bus,
+                        accent: const Color(0xFF0A84FF),
+                        title: 'College Bus',
+                        subtitle: prefs.busMode
+                            ? '${TimeEngine.formatTimeShort(prefs.busMorningDep, prefs.is24Hour)} · ${TimeEngine.formatTimeShort('16:15', prefs.is24Hour)}'
+                            : 'Off',
+                        cardBg: cardBg,
+                        borderColor: borderColor,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => showNotifyClassesSheet(
+                        context: context,
+                        prefs: prefs,
+                        onUpdatePrefs: onUpdatePrefs,
+                      ),
+                      child: _QuickActionCard(
+                        icon: prefs.notifyEnabled
+                            ? CupertinoIcons.bell_fill
+                            : CupertinoIcons.bell,
+                        accent: prefs.notifyEnabled
+                            ? const Color(0xFF30D158)
+                            : secondaryText,
+                        title: 'Notify Classes',
+                        subtitle: prefs.notifyEnabled
+                            ? '${prefs.notifyMinutesBefore}m before'
+                            : 'Tap to set',
+                        cardBg: cardBg,
+                        borderColor: borderColor,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
               // Up Next card (respects bus-home rule: hidden while on bus home)
               if (!status.hideNextDetails && status.nextSlot != null) ...[
                 const SizedBox(height: 22),
@@ -405,6 +516,7 @@ class TodayScreen extends StatelessWidget {
               const SizedBox(height: 8),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
                 children: [
                   for (final slot in targetSlots)
                     _buildSlotTile(
@@ -545,6 +657,133 @@ class _MetaPill extends StatelessWidget {
           fontWeight: FontWeight.w500,
           color: fg,
         ),
+      ),
+    );
+  }
+}
+
+class _GlanceStatTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+  final Color cardBg;
+  final Color borderColor;
+  final Color primaryText;
+  final Color secondaryText;
+
+  const _GlanceStatTile({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    required this.cardBg,
+    required this.borderColor,
+    required this.primaryText,
+    required this.secondaryText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 15, color: iconColor),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: primaryText,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11, color: secondaryText),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  final IconData icon;
+  final Color accent;
+  final String title;
+  final String subtitle;
+  final Color cardBg;
+  final Color borderColor;
+  final Color primaryText;
+  final Color secondaryText;
+
+  const _QuickActionCard({
+    required this.icon,
+    required this.accent,
+    required this.title,
+    required this.subtitle,
+    required this.cardBg,
+    required this.borderColor,
+    required this.primaryText,
+    required this.secondaryText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: accent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: primaryText,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, color: secondaryText),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_right,
+            size: 13,
+            color: secondaryText.withValues(alpha: 0.6),
+          ),
+        ],
       ),
     );
   }

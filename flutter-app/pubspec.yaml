@@ -1,17 +1,19 @@
 name: timetable_ios27
-description: Jyothi Engineering College S4 CSE (Cyber Security) Timetable — Apple iOS 27 Liquid Glass UI
+description: JEC IV Semester CSE (Cyber Security) Timetable with iOS 27 Liquid Glass UI.
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.1.0+3
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: '>=3.5.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  liquid_glass_widgets: ^1.30.0
   cupertino_icons: ^1.0.8
+  liquid_glass_widgets: ^1.30.0
   shared_preferences: ^2.3.5
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.0
 
 dev_dependencies:
   flutter_test:
@@ -19,7 +21,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 
 flutter:
-  uses-material-design: true
+  uses-material-design: false
   assets:
     - assets/images/
   fonts:
@@ -27,7 +29,5 @@ flutter:
       fonts:
         - asset: assets/fonts/sf_regular.ttf
           weight: 400
-        - asset: assets/fonts/sf_bold.ttf
-          weight: 600
         - asset: assets/fonts/sf_bold.ttf
           weight: 700

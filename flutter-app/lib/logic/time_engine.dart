@@ -233,8 +233,14 @@ class TimeEngine {
       }
     }
 
-    final isBusDay = prefs.busMode && (d == 1 || d == 2 || d == 4 || d == 5);
-    if (isBusDay && m >= 960 && m < 975) {
+    final busMDep = toMin(prefs.busMorningDep);
+    final busMArr = toMin(prefs.busMorningArr);
+    final busEArr = toMin(prefs.busEveningArr);
+    const busEDep = 975; // 16:15 fixed departure for all college buses
+
+    final isBusDay = prefs.busMode &&
+        (d == 1 || d == 2 || (d == 3 && prefs.hasHonorMinor) || d == 4 || d == 5);
+    if (isBusDay && m >= 960 && m < busEDep) {
       final nd = d == 5 ? 1 : d + 1;
       final elapsed = (m - 960) * 60 + sec;
       final pct = (elapsed / 900.0).clamp(0.0, 1.0);
@@ -258,41 +264,43 @@ class TimeEngine {
         countdownSec: secondsUntil(now, d, '16:15'),
         hideNextDetails: true,
         nextCardTitle: 'College Bus Departure',
-        nextCardSub: 'Then ride home until ${formatTime('17:00', is24)}',
+        nextCardSub: 'Then ride home until ${formatTime(prefs.busEveningArr, is24)}',
         nextCardTime: formatTime('16:15', is24),
       );
     }
 
-    if (isBusDay && m >= 975 && m < 1020) {
+    if (isBusDay && m >= busEDep && m < busEArr) {
       final nd = d == 5 ? 1 : d + 1;
-      final elapsed = (m - 975) * 60 + sec;
-      final pct = (elapsed / 2700.0).clamp(0.0, 1.0);
-      final rem = ((2700 - elapsed) / 60.0).ceil().clamp(1, 45);
+      final totalSec = ((busEArr - busEDep) * 60).clamp(60, 18000);
+      final elapsed = (m - busEDep) * 60 + sec;
+      final pct = (elapsed / totalSec).clamp(0.0, 1.0);
+      final rem = ((totalSec - elapsed) / 60.0).ceil().clamp(1, 300);
       return AppStatus(
         mood: AppMood.bus,
         badge: 'College Bus',
         greeting: _pick(d, h, minOfHour, [
           'On the bus — headphones on, chill out.',
-          'Window seat vibes. Rolling home till ${formatTime('17:00', is24)}!',
-          d == 5 ? 'Friday bus ride hits different. Weekend starts now!' : 'Cruising home. Tomorrow unlocks after ${formatTime('17:00', is24)}.',
+          'Window seat vibes. Rolling home till ${formatTime(prefs.busEveningArr, is24)}!',
+          d == 5 ? 'Friday bus ride hits different. Weekend starts now!' : 'Cruising home. Tomorrow unlocks after ${formatTime(prefs.busEveningArr, is24)}.',
         ]),
         title: 'Heading home.',
-        subtitle: 'On the college bus · Reaching around ${formatTime('17:00', is24)} (${rem}m left).',
-        progress: ProgressInfo(pct, formatTime('16:15', is24), '${rem}m left', formatTime('17:00', is24)),
+        subtitle: 'On the college bus · Reaching around ${formatTime(prefs.busEveningArr, is24)} (${rem}m left).',
+        progress: ProgressInfo(pct, formatTime('16:15', is24), '${rem}m left', formatTime(prefs.busEveningArr, is24)),
         defaultDay: nd,
         scheduleHeading: TimetableData.dayNames[nd],
         scheduleMeta: d == 5 ? 'Weekend next' : 'Tomorrow',
         countdownLabel: 'Reaching home in',
-        countdownTargetTag: formatTime('17:00', is24),
-        countdownSec: secondsUntil(now, d, '17:00'),
+        countdownTargetTag: formatTime(prefs.busEveningArr, is24),
+        countdownSec: secondsUntil(now, d, prefs.busEveningArr),
         hideNextDetails: true,
         nextCardTitle: d == 5 ? 'Weekend starts at home' : 'Home time soon',
-        nextCardSub: 'Next class shown after ${formatTime('17:00', is24)}',
-        nextCardTime: formatTime('17:00', is24),
+        nextCardSub: 'Next class shown after ${formatTime(prefs.busEveningArr, is24)}',
+        nextCardTime: formatTime(prefs.busEveningArr, is24),
       );
     }
 
-    if ((d == 5 && m >= 1020) || d == 6 || (d == 0 && m < 1020)) {
+    final friEndMin = prefs.busMode ? busEArr : 960;
+    if ((d == 5 && m >= friEndMin) || d == 6 || (d == 0 && m < 1020)) {
       final monFirst = TimetableData.schedule[1]!.first;
       final badge = d == 5
           ? 'Friday Freedom'
@@ -337,8 +345,8 @@ class TimeEngine {
       );
     }
 
-    if ((d == 3 && m >= 850) || (d >= 1 && d <= 4 && m >= 960)) {
-      final greeting = d == 3 && h < 16
+    if ((!prefs.hasHonorMinor && d == 3 && m >= 850) || (d >= 1 && d <= 4 && m >= 960)) {
+      final greeting = !prefs.hasHonorMinor && d == 3 && h < 16
           ? 'No Honor/Minor today — free for you bro, yay!'
           : (d == 2 && h < 19
               ? 'You survived Tuesday! Hardest day of the week is done.'
@@ -347,9 +355,9 @@ class TimeEngine {
                   : 'Classes wrapped! ${TimetableData.dayNames[tmrDay]} starts at ${formatTime('09:00', is24)} with $tmrSub.'));
       return AppStatus(
         mood: AppMood.over,
-        badge: d == 3 && h < 16 ? 'Early Wrap · Yay' : (d == 2 && h < 19 ? 'Tuesday Survived' : (d == 4 && h < 19 ? 'Easy Thursday Done' : 'Evening')),
+        badge: !prefs.hasHonorMinor && d == 3 && h < 16 ? 'Early Wrap · Yay' : (d == 2 && h < 19 ? 'Tuesday Survived' : (d == 4 && h < 19 ? 'Easy Thursday Done' : 'Evening')),
         greeting: greeting,
-        title: d == 3 && h < 16 ? 'Free for you bro — day wrapped! Yay.' : 'Classes for today are over.',
+        title: !prefs.hasHonorMinor && d == 3 && h < 16 ? 'Free for you bro — day wrapped! Yay.' : 'Classes for today are over.',
         subtitle: 'Tomorrow (${TimetableData.dayNames[tmrDay]}) starts at ${formatTime('09:00', is24)} with $tmrSub.',
         defaultDay: tmrDay,
         scheduleHeading: TimetableData.dayNames[tmrDay],
@@ -363,27 +371,28 @@ class TimeEngine {
 
     final todayList = TimetableData.schedule[d]!;
     final todayFirst = todayList.first;
-    if (prefs.busMode && m >= 480 && m < 520) {
-      final elapsed = (m - 480) * 60 + sec;
-      final pct = (elapsed / 2400.0).clamp(0.0, 1.0);
-      final rem = ((2400 - elapsed) / 60.0).ceil().clamp(1, 40);
+    if (prefs.busMode && m >= busMDep && m < busMArr) {
+      final totalSec = ((busMArr - busMDep) * 60).clamp(60, 18000);
+      final elapsed = (m - busMDep) * 60 + sec;
+      final pct = (elapsed / totalSec).clamp(0.0, 1.0);
+      final rem = ((totalSec - elapsed) / 60.0).ceil().clamp(1, 300);
       return AppStatus(
         mood: AppMood.morningBus,
         badge: 'Morning Bus',
         greeting: _pick(d, h, minOfHour, [
           'On the bus to college — headphones on, easy morning.',
-          'Rolling to campus! Reaching around ${formatTime('08:40', is24)}.',
+          'Rolling to campus! Reaching around ${formatTime(prefs.busMorningArr, is24)}.',
           if (d == 5) 'Friday morning bus! 80m lunch & weekend ahead.',
         ]),
         title: 'Bus to college.',
-        subtitle: 'Arriving on campus around ${formatTime('08:40', is24)} · ${rem}m left.',
-        progress: ProgressInfo(pct, formatTime('08:00', is24), '${rem}m left', formatTime('08:40', is24)),
+        subtitle: 'Departs ${formatTime(prefs.busMorningDep, is24)} · Arrives ${formatTime(prefs.busMorningArr, is24)} (${rem}m left).',
+        progress: ProgressInfo(pct, formatTime(prefs.busMorningDep, is24), '${rem}m left', formatTime(prefs.busMorningArr, is24)),
         defaultDay: d,
         scheduleHeading: TimetableData.dayNames[d],
         scheduleMeta: 'Today',
         countdownLabel: 'Reaching campus in',
-        countdownTargetTag: formatTime('08:40', is24),
-        countdownSec: secondsUntil(now, d, '08:40'),
+        countdownTargetTag: formatTime(prefs.busMorningArr, is24),
+        countdownSec: secondsUntil(now, d, prefs.busMorningArr),
         nextSlot: (d, todayFirst),
         isTodayActive: true,
       );
@@ -414,11 +423,11 @@ class TimeEngine {
     }
 
     final live = todayList.firstWhere((it) => m >= toMin(it.start) && m < toMin(it.end), orElse: () => todayList.last);
-    bool isSameAsLive(PeriodSlot sl) => TimetableData.isClassSlot(live) && sl.ref == live.ref && sl.suffix == live.suffix && sl.labDay == live.labDay;
-    final nextCls = todayList.where((it) => toMin(it.start) > m && TimetableData.isClassSlot(it)).firstOrNull;
-    final nextDiff = todayList.where((it) => toMin(it.start) > m && TimetableData.isClassSlot(it) && !isSameAsLive(it)).firstOrNull;
-    final chosenNext = TimetableData.isClassSlot(live) ? nextDiff : nextCls;
-    final isCont = TimetableData.isClassSlot(live) && nextCls != null && isSameAsLive(nextCls);
+    bool isSameAsLive(PeriodSlot sl) => TimetableData.isClassSlot(live, prefs) && sl.ref == live.ref && sl.suffix == live.suffix && sl.labDay == live.labDay;
+    final nextCls = todayList.where((it) => toMin(it.start) > m && TimetableData.isClassSlot(it, prefs)).firstOrNull;
+    final nextDiff = todayList.where((it) => toMin(it.start) > m && TimetableData.isClassSlot(it, prefs) && !isSameAsLive(it)).firstOrNull;
+    final chosenNext = TimetableData.isClassSlot(live, prefs) ? nextDiff : nextCls;
+    final isCont = TimetableData.isClassSlot(live, prefs) && nextCls != null && isSameAsLive(nextCls);
 
     late final (int, PeriodSlot) nextPair;
     late final String cdLabel;

@@ -95,6 +95,7 @@ class SubjectsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
                 children: [
                   for (final key in TimetableData.catalogKeys)
                     _buildSubjectTile(
@@ -108,6 +109,7 @@ class SubjectsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
                 children: [
                   GlassListTile(
                     leading: Icon(

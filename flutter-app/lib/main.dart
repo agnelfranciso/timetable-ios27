@@ -8,10 +8,12 @@ import 'screens/settings_screen.dart';
 import 'screens/subjects_screen.dart';
 import 'screens/today_screen.dart';
 import 'screens/week_screen.dart';
+import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassWidgets.initialize();
+  await NotificationService.instance.init();
   final sp = await SharedPreferences.getInstance();
   final store = PrefsStore(sp);
   runApp(TimetableApp(store: store));
@@ -128,7 +130,9 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final status = TimeEngine.compute(_now, widget.prefs);
+    final system24 = MediaQuery.alwaysUse24HourFormatOf(context);
+    final effectivePrefs = widget.prefs.copyWith(system24Hour: system24);
+    final status = TimeEngine.compute(_now, effectivePrefs);
     const titles = ['Today', 'Week', 'Subjects', 'Settings'];
 
     return GlassScaffold(
@@ -167,21 +171,22 @@ class _MainShellState extends State<MainShell> {
           TodayScreen(
             now: _now,
             status: status,
-            prefs: widget.prefs,
+            prefs: effectivePrefs,
             store: widget.store,
             isDemoMode: _simulatedTime != null,
             onOpenTester: () => setState(() => _tabIndex = 3),
             onNoteChanged: () => setState(() {}),
+            onUpdatePrefs: widget.onUpdatePrefs,
           ),
           WeekScreen(
             now: _now,
-            prefs: widget.prefs,
+            prefs: effectivePrefs,
             store: widget.store,
             onNoteChanged: () => setState(() {}),
           ),
-          SubjectsScreen(prefs: widget.prefs),
+          SubjectsScreen(prefs: effectivePrefs),
           SettingsScreen(
-            prefs: widget.prefs,
+            prefs: effectivePrefs,
             onUpdatePrefs: widget.onUpdatePrefs,
             simulatedTime: _simulatedTime,
             onSetSimulatedTime: _setSimulatedTime,

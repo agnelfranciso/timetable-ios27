@@ -51,14 +51,17 @@ class _WeekScreenState extends State<WeekScreen> {
     final dayNumber = _selectedDayIdx + 1;
     final dayName = TimetableData.dayNames[dayNumber];
     final slots = TimetableData.schedule[dayNumber] ?? const [];
-    final classCount = slots.where(TimetableData.isClassSlot).length;
+    final classCount =
+        slots.where((s) => TimetableData.isClassSlot(s, widget.prefs)).length;
     final isToday = widget.now.weekday == dayNumber;
     const accent = Color(0xFF0A84FF);
 
     final dayNote = switch (dayNumber) {
       1 => '9:00 AM – 4:00 PM · Morning theory + OS/DBMS Lab',
       2 => '9:00 AM – 4:00 PM · Heavy theory day (6 classes + 2× COA PBL)',
-      3 => '9:00 AM – 2:10 PM · Early wrap (Honor/Minor free for you)',
+      3 => widget.prefs.hasHonorMinor
+          ? '9:00 AM – 4:00 PM · Honor / Minor (${widget.prefs.honorMinorName})'
+          : '9:00 AM – 2:10 PM · Early wrap (Honor/Minor free for you)',
       4 => '9:00 AM – 4:00 PM · Unbroken Lab (9:50–12:30) + Skill Block',
       5 => '9:00 AM – 4:00 PM · PT Hour, 80m Lunch & shifted PM timings',
       _ => '',
@@ -193,6 +196,7 @@ class _WeekScreenState extends State<WeekScreen> {
               // Full-Detail Schedule for Selected Day
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
                 children: [
                   for (final slot in slots)
                     _buildDetailedTile(
@@ -436,7 +440,7 @@ class _OverviewDayCard extends StatelessWidget {
                 ],
                 const Spacer(),
                 Text(
-                  '${slots.where(TimetableData.isClassSlot).length} sessions',
+                  '${slots.where((s) => TimetableData.isClassSlot(s, prefs)).length} sessions',
                   style: TextStyle(fontSize: 12, color: secondaryText),
                 ),
               ],
