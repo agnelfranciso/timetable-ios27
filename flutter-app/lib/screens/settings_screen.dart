@@ -28,12 +28,17 @@ class SettingsScreen extends StatelessWidget {
         isDark ? const Color(0xFF98989F) : CupertinoColors.systemGrey;
     final topPad = MediaQuery.paddingOf(context).top + 60;
 
+    final peShort = switch (prefs.pe) {
+      PeElective.unspecified => 'PE-1: Unset',
+      PeElective.blockchain => 'Blockchain',
+      PeElective.aiml => 'AI & ML',
+    };
+    final honorShort = prefs.hasHonorMinor ? prefs.honorMinorName : 'No Honor';
+    final academicSummary = '$peShort · $honorShort';
+
     final busSummary = prefs.busMode
         ? '${TimeEngine.formatTimeShort(prefs.busMorningDep, prefs.is24Hour)}–${TimeEngine.formatTimeShort(prefs.busMorningArr, prefs.is24Hour)} · ${TimeEngine.formatTimeShort('16:15', prefs.is24Hour)}–${TimeEngine.formatTimeShort(prefs.busEveningArr, prefs.is24Hour)}'
         : 'Off';
-    final honorSummary = prefs.hasHonorMinor
-        ? prefs.honorMinorName
-        : 'None (Early Wed)';
     final notifySummary = prefs.notifyEnabled
         ? 'On · ${prefs.notifyMinutesBefore}m before'
         : 'Off';
@@ -47,28 +52,21 @@ class SettingsScreen extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(16, topPad, 16, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              _sectionHeader('COMMUTE & ALERTS', secondaryText),
+              _sectionHeader('ACADEMICS', secondaryText),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
                 margin: EdgeInsets.zero,
                 children: [
                   GlassListTile(
-                    leading: Icon(CupertinoIcons.bus, size: 18, color: secondaryText),
-                    title: Text('College Bus', style: TextStyle(color: primaryText)),
-                    subtitle: Text(busSummary, style: TextStyle(fontSize: 12, color: secondaryText)),
-                    trailing: Icon(CupertinoIcons.chevron_right, size: 15, color: secondaryText),
-                    onTap: () => showBusConfiguratorSheet(
-                      context: context,
-                      prefs: prefs,
-                      onUpdatePrefs: onUpdatePrefs,
-                    ),
-                  ),
-                  GlassListTile(
-                    leading: Icon(CupertinoIcons.bell_fill, size: 18, color: secondaryText),
-                    title: Text('Notify Classes', style: TextStyle(color: primaryText)),
-                    subtitle: Text(notifySummary, style: TextStyle(fontSize: 12, color: secondaryText)),
-                    trailing: Icon(CupertinoIcons.chevron_right, size: 15, color: secondaryText),
-                    onTap: () => showNotifyClassesSheet(
+                    leading: Icon(CupertinoIcons.layers_alt_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Academic Allocator',
+                        style: TextStyle(color: primaryText)),
+                    subtitle: Text(academicSummary,
+                        style: TextStyle(fontSize: 12, color: secondaryText)),
+                    trailing: Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: secondaryText),
+                    onTap: () => showAcademicAllocatorSheet(
                       context: context,
                       prefs: prefs,
                       onUpdatePrefs: onUpdatePrefs,
@@ -78,62 +76,42 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 22),
-              _sectionHeader('ACADEMICS', secondaryText),
+              _sectionHeader('COMMUTE & ALERTS', secondaryText),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
                 margin: EdgeInsets.zero,
                 children: [
                   GlassListTile(
-                    leading: Icon(CupertinoIcons.rosette, size: 18, color: secondaryText),
-                    title: Text('Honor / Minor', style: TextStyle(color: primaryText)),
-                    subtitle: Text(honorSummary, style: TextStyle(fontSize: 12, color: secondaryText)),
-                    trailing: Icon(CupertinoIcons.chevron_right, size: 15, color: secondaryText),
-                    onTap: () => showHonorMinorSheet(
+                    leading: Icon(CupertinoIcons.bus,
+                        size: 18, color: secondaryText),
+                    title: Text('College Bus',
+                        style: TextStyle(color: primaryText)),
+                    subtitle: Text(busSummary,
+                        style: TextStyle(fontSize: 12, color: secondaryText)),
+                    trailing: Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: secondaryText),
+                    onTap: () => showBusConfiguratorSheet(
+                      context: context,
+                      prefs: prefs,
+                      onUpdatePrefs: onUpdatePrefs,
+                    ),
+                  ),
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.bell_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Notify Classes',
+                        style: TextStyle(color: primaryText)),
+                    subtitle: Text(notifySummary,
+                        style: TextStyle(fontSize: 12, color: secondaryText)),
+                    trailing: Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: secondaryText),
+                    onTap: () => showNotifyClassesSheet(
                       context: context,
                       prefs: prefs,
                       onUpdatePrefs: onUpdatePrefs,
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-              _subLabel('PE-1 Elective', secondaryText),
-              GlassSegmentedControl(
-                segments: const [
-                  GlassSegment(label: 'Not Set'),
-                  GlassSegment(label: 'Blockchain'),
-                  GlassSegment(label: 'AI & ML'),
-                ],
-                selectedIndex: prefs.pe.index,
-                onSegmentSelected: (idx) => onUpdatePrefs(
-                  prefs.copyWith(pe: PeElective.values[idx]),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _subLabel('Monday Lab Batch', secondaryText),
-              GlassSegmentedControl(
-                segments: const [
-                  GlassSegment(label: 'Both'),
-                  GlassSegment(label: 'OS Lab'),
-                  GlassSegment(label: 'DBMS Lab'),
-                ],
-                selectedIndex: prefs.monLab.index,
-                onSegmentSelected: (idx) => onUpdatePrefs(
-                  prefs.copyWith(monLab: LabChoice.values[idx]),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _subLabel('Thursday Lab Batch', secondaryText),
-              GlassSegmentedControl(
-                segments: const [
-                  GlassSegment(label: 'Both'),
-                  GlassSegment(label: 'OS Lab'),
-                  GlassSegment(label: 'DBMS Lab'),
-                ],
-                selectedIndex: prefs.thuLab.index,
-                onSegmentSelected: (idx) => onUpdatePrefs(
-                  prefs.copyWith(thuLab: LabChoice.values[idx]),
-                ),
               ),
 
               const SizedBox(height: 22),
@@ -173,7 +151,7 @@ class SettingsScreen extends StatelessWidget {
                         onUpdatePrefs(prefs.copyWith(showSeconds: v)),
                   ),
                   _switchTile(
-                    icon: CupertinoIcons.person_crop_circle,
+                    icon: CupertinoIcons.person_crop_circle_fill,
                     title: 'Faculty Avatars',
                     value: prefs.showAvatars,
                     primaryText: primaryText,
@@ -209,18 +187,23 @@ class SettingsScreen extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 children: [
                   GlassListTile(
-                    leading: Icon(CupertinoIcons.clock_fill, size: 18, color: secondaryText),
-                    title: Text('Time Scenario Tester', style: TextStyle(color: primaryText)),
+                    leading: Icon(CupertinoIcons.clock_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Time Scenario Tester',
+                        style: TextStyle(color: primaryText)),
                     subtitle: Text(
-                      simulatedTime == null ? 'Live system time' : 'Simulated time active',
+                      simulatedTime == null
+                          ? 'Live system time'
+                          : 'Simulated time active',
                       style: TextStyle(fontSize: 12, color: secondaryText),
                     ),
-                    trailing: Icon(CupertinoIcons.chevron_right, size: 15, color: secondaryText),
+                    trailing: Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: secondaryText),
                     onTap: () => _openTimeTesterSheet(context),
                   ),
                   GlassListTile(
                     leading: const Icon(
-                      CupertinoIcons.trash,
+                      CupertinoIcons.trash_fill,
                       size: 18,
                       color: CupertinoColors.destructiveRed,
                     ),

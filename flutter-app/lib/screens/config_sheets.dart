@@ -4,7 +4,9 @@ import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
 import '../services/notification_service.dart';
 
-Future<void> showBusConfiguratorSheet({
+const _btnShape = LiquidRoundedSuperellipse(borderRadius: 14);
+
+Future<void> showAcademicAllocatorSheet({
   required BuildContext context,
   required UserPrefs prefs,
   required ValueChanged<UserPrefs> onUpdatePrefs,
@@ -13,257 +15,30 @@ Future<void> showBusConfiguratorSheet({
     context: context,
     surfaceStyle: GlassSurfaceStyle.solid,
     initialState: GlassSheetState.full,
-    builder: (ctx) => _BusConfigBody(
+    builder: (ctx) => _AcademicAllocatorBody(
       prefs: prefs,
       onUpdatePrefs: onUpdatePrefs,
     ),
   );
 }
 
-class _BusConfigBody extends StatefulWidget {
+class _AcademicAllocatorBody extends StatefulWidget {
   final UserPrefs prefs;
   final ValueChanged<UserPrefs> onUpdatePrefs;
 
-  const _BusConfigBody({
+  const _AcademicAllocatorBody({
     required this.prefs,
     required this.onUpdatePrefs,
   });
 
   @override
-  State<_BusConfigBody> createState() => _BusConfigBodyState();
+  State<_AcademicAllocatorBody> createState() => _AcademicAllocatorBodyState();
 }
 
-class _BusConfigBodyState extends State<_BusConfigBody> {
-  late bool _enabled;
-  late int _mDep;
-  late int _mArr;
-  late int _eArr;
-
-  @override
-  void initState() {
-    super.initState();
-    _enabled = widget.prefs.busMode;
-    _mDep = TimeEngine.toMin(widget.prefs.busMorningDep);
-    _mArr = TimeEngine.toMin(widget.prefs.busMorningArr);
-    _eArr = TimeEngine.toMin(widget.prefs.busEveningArr);
-  }
-
-  String _toHhMm(int mins) {
-    final h = (mins ~/ 60).clamp(0, 23);
-    final m = (mins % 60).clamp(0, 59);
-    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
-    final primaryText = isDark ? CupertinoColors.white : CupertinoColors.black;
-    final secondaryText =
-        isDark ? const Color(0xFF98989F) : CupertinoColors.systemGrey;
-
-    return InheritedGlassSurfaceStyle(
-      surfaceStyle: GlassSurfaceStyle.solid,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sheetHeader(
-              context: context,
-              eyebrow: 'COMMUTE SCHEDULE',
-              title: 'College Bus',
-              primaryText: primaryText,
-              secondaryText: secondaryText,
-            ),
-            const SizedBox(height: 16),
-            GlassGroupedSection(
-              surfaceStyle: GlassSurfaceStyle.solid,
-              margin: EdgeInsets.zero,
-              children: [
-                GlassListTile(
-                  leading: Icon(CupertinoIcons.bus, size: 18, color: secondaryText),
-                  title: Text('Enable Bus Mode', style: TextStyle(color: primaryText)),
-                  subtitle: Text(
-                    'Hides next-day details during evening ride home',
-                    style: TextStyle(fontSize: 12, color: secondaryText),
-                  ),
-                  trailing: GlassSwitch(
-                    value: _enabled,
-                    onChanged: (v) => setState(() => _enabled = v),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            _label('MORNING BUS TO CAMPUS', secondaryText),
-            GlassGroupedSection(
-              surfaceStyle: GlassSurfaceStyle.solid,
-              margin: EdgeInsets.zero,
-              children: [
-                _timeStepperRow(
-                  icon: CupertinoIcons.sunrise,
-                  title: 'Morning Departure',
-                  minutes: _mDep,
-                  minLimit: 6 * 60,
-                  maxLimit: _mArr - 5,
-                  is24: widget.prefs.is24Hour,
-                  primaryText: primaryText,
-                  secondaryText: secondaryText,
-                  onChanged: (v) => setState(() => _mDep = v),
-                ),
-                _timeStepperRow(
-                  icon: CupertinoIcons.location_solid,
-                  title: 'Campus Arrival',
-                  minutes: _mArr,
-                  minLimit: _mDep + 5,
-                  maxLimit: 8 * 60 + 55,
-                  is24: widget.prefs.is24Hour,
-                  primaryText: primaryText,
-                  secondaryText: secondaryText,
-                  onChanged: (v) => setState(() => _mArr = v),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            _label('EVENING BUS HOME', secondaryText),
-            GlassGroupedSection(
-              surfaceStyle: GlassSurfaceStyle.solid,
-              margin: EdgeInsets.zero,
-              children: [
-                GlassListTile(
-                  leading: Icon(CupertinoIcons.clock, size: 18, color: secondaryText),
-                  title: Text('Bus Departure', style: TextStyle(color: primaryText)),
-                  subtitle: Text(
-                    'Fixed departure for all college buses',
-                    style: TextStyle(fontSize: 12, color: secondaryText),
-                  ),
-                  trailing: Text(
-                    TimeEngine.formatTime('16:15', widget.prefs.is24Hour),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: secondaryText,
-                    ),
-                  ),
-                ),
-                _timeStepperRow(
-                  icon: CupertinoIcons.house_fill,
-                  title: 'Evening Home Arrival',
-                  minutes: _eArr,
-                  minLimit: 16 * 60 + 25,
-                  maxLimit: 19 * 60 + 30,
-                  is24: widget.prefs.is24Hour,
-                  primaryText: primaryText,
-                  secondaryText: secondaryText,
-                  onChanged: (v) => setState(() => _eArr = v),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            GlassButton.custom(
-              onTap: () {
-                widget.onUpdatePrefs(widget.prefs.copyWith(
-                  busMode: _enabled,
-                  busMorningDep: _toHhMm(_mDep),
-                  busMorningArr: _toHhMm(_mArr),
-                  busEveningArr: _toHhMm(_eArr),
-                ));
-                Navigator.of(context).pop();
-              },
-              width: double.infinity,
-              height: 48,
-              style: GlassButtonStyle.prominent,
-              tintColor: const Color(0xFF0A84FF),
-              child: const Text(
-                'Save Bus Timings',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: CupertinoColors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  GlassListTile _timeStepperRow({
-    required IconData icon,
-    required String title,
-    required int minutes,
-    required int minLimit,
-    required int maxLimit,
-    required bool is24,
-    required Color primaryText,
-    required Color secondaryText,
-    required ValueChanged<int> onChanged,
-  }) {
-    final hhmm = _toHhMm(minutes);
-    return GlassListTile(
-      leading: Icon(icon, size: 18, color: secondaryText),
-      title: Text(title, style: TextStyle(color: primaryText)),
-      subtitle: Text(
-        TimeEngine.formatTime(hhmm, is24),
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF0A84FF),
-        ),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            minimumSize: const Size(32, 32),
-            onPressed:
-                minutes - 5 >= minLimit ? () => onChanged(minutes - 5) : null,
-            child: Icon(CupertinoIcons.minus_circle, size: 22, color: primaryText),
-          ),
-          CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            minimumSize: const Size(32, 32),
-            onPressed:
-                minutes + 5 <= maxLimit ? () => onChanged(minutes + 5) : null,
-            child: Icon(CupertinoIcons.plus_circle, size: 22, color: primaryText),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-Future<void> showHonorMinorSheet({
-  required BuildContext context,
-  required UserPrefs prefs,
-  required ValueChanged<UserPrefs> onUpdatePrefs,
-}) {
-  return GlassModalSheet.show(
-    context: context,
-    surfaceStyle: GlassSurfaceStyle.solid,
-    initialState: GlassSheetState.full,
-    builder: (ctx) => _HonorMinorBody(
-      prefs: prefs,
-      onUpdatePrefs: onUpdatePrefs,
-    ),
-  );
-}
-
-class _HonorMinorBody extends StatefulWidget {
-  final UserPrefs prefs;
-  final ValueChanged<UserPrefs> onUpdatePrefs;
-
-  const _HonorMinorBody({
-    required this.prefs,
-    required this.onUpdatePrefs,
-  });
-
-  @override
-  State<_HonorMinorBody> createState() => _HonorMinorBodyState();
-}
-
-class _HonorMinorBodyState extends State<_HonorMinorBody> {
+class _AcademicAllocatorBodyState extends State<_AcademicAllocatorBody> {
+  late PeElective _pe;
+  late LabChoice _monLab;
+  late LabChoice _thuLab;
   late bool _hasHonorMinor;
   late TextEditingController _nameCtrl;
   late TextEditingController _codeCtrl;
@@ -272,6 +47,9 @@ class _HonorMinorBodyState extends State<_HonorMinorBody> {
   @override
   void initState() {
     super.initState();
+    _pe = widget.prefs.pe;
+    _monLab = widget.prefs.monLab;
+    _thuLab = widget.prefs.thuLab;
     _hasHonorMinor = widget.prefs.hasHonorMinor;
     _nameCtrl = TextEditingController(text: widget.prefs.honorMinorName);
     _codeCtrl = TextEditingController(text: widget.prefs.honorMinorCode);
@@ -304,19 +82,57 @@ class _HonorMinorBodyState extends State<_HonorMinorBody> {
           children: [
             _sheetHeader(
               context: context,
-              eyebrow: 'WEDNESDAY 2:20 – 4:00 PM',
-              title: 'Honor / Minor',
+              eyebrow: 'S4 CSE · CYBER SECURITY',
+              title: 'Academic Allocator',
               primaryText: primaryText,
               secondaryText: secondaryText,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
+            _label('PE-1 ELECTIVE', secondaryText),
+            GlassSegmentedControl(
+              segments: const [
+                GlassSegment(label: 'Not Set'),
+                GlassSegment(label: 'Blockchain'),
+                GlassSegment(label: 'AI & ML'),
+              ],
+              selectedIndex: _pe.index,
+              onSegmentSelected: (idx) =>
+                  setState(() => _pe = PeElective.values[idx]),
+            ),
+            const SizedBox(height: 18),
+            _label('MONDAY LAB BATCH', secondaryText),
+            GlassSegmentedControl(
+              segments: const [
+                GlassSegment(label: 'Both'),
+                GlassSegment(label: 'OS Lab'),
+                GlassSegment(label: 'DBMS Lab'),
+              ],
+              selectedIndex: _monLab.index,
+              onSegmentSelected: (idx) =>
+                  setState(() => _monLab = LabChoice.values[idx]),
+            ),
+            const SizedBox(height: 18),
+            _label('THURSDAY LAB BATCH', secondaryText),
+            GlassSegmentedControl(
+              segments: const [
+                GlassSegment(label: 'Both'),
+                GlassSegment(label: 'OS Lab'),
+                GlassSegment(label: 'DBMS Lab'),
+              ],
+              selectedIndex: _thuLab.index,
+              onSegmentSelected: (idx) =>
+                  setState(() => _thuLab = LabChoice.values[idx]),
+            ),
+            const SizedBox(height: 20),
+            _label('HONOR / MINOR (WED 2:20 – 4:00 PM)', secondaryText),
             GlassGroupedSection(
               surfaceStyle: GlassSurfaceStyle.solid,
               margin: EdgeInsets.zero,
               children: [
                 GlassListTile(
                   leading: Icon(CupertinoIcons.rosette, size: 18, color: secondaryText),
-                  title: Text('Enrolled in Honor / Minor', style: TextStyle(color: primaryText)),
+                  title: Text('Enrolled in Honor / Minor',
+                      style: TextStyle(color: primaryText)),
                   subtitle: Text(
                     'Off wraps Wednesday early at 2:10 PM',
                     style: TextStyle(fontSize: 12, color: secondaryText),
@@ -329,8 +145,7 @@ class _HonorMinorBodyState extends State<_HonorMinorBody> {
               ],
             ),
             if (_hasHonorMinor) ...[
-              const SizedBox(height: 18),
-              _label('SUBJECT DETAILS (OPTIONAL)', secondaryText),
+              const SizedBox(height: 12),
               CupertinoTextField(
                 controller: _nameCtrl,
                 placeholder: 'Subject Name (e.g. Cloud Security)',
@@ -369,6 +184,9 @@ class _HonorMinorBodyState extends State<_HonorMinorBody> {
               onTap: () {
                 FocusScope.of(context).unfocus();
                 widget.onUpdatePrefs(widget.prefs.copyWith(
+                  pe: _pe,
+                  monLab: _monLab,
+                  thuLab: _thuLab,
                   hasHonorMinor: _hasHonorMinor,
                   honorMinorName: _nameCtrl.text.trim().isEmpty
                       ? 'Honor / Minor'
@@ -380,10 +198,214 @@ class _HonorMinorBodyState extends State<_HonorMinorBody> {
               },
               width: double.infinity,
               height: 48,
+              shape: _btnShape,
               style: GlassButtonStyle.prominent,
               tintColor: const Color(0xFF0A84FF),
               child: const Text(
-                'Save Honor / Minor',
+                'Save Academic Allocations',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: CupertinoColors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showBusConfiguratorSheet({
+  required BuildContext context,
+  required UserPrefs prefs,
+  required ValueChanged<UserPrefs> onUpdatePrefs,
+}) {
+  return GlassModalSheet.show(
+    context: context,
+    surfaceStyle: GlassSurfaceStyle.solid,
+    initialState: GlassSheetState.full,
+    builder: (ctx) => _BusConfigBody(
+      prefs: prefs,
+      onUpdatePrefs: onUpdatePrefs,
+    ),
+  );
+}
+
+class _BusConfigBody extends StatefulWidget {
+  final UserPrefs prefs;
+  final ValueChanged<UserPrefs> onUpdatePrefs;
+
+  const _BusConfigBody({
+    required this.prefs,
+    required this.onUpdatePrefs,
+  });
+
+  @override
+  State<_BusConfigBody> createState() => _BusConfigBodyState();
+}
+
+class _BusConfigBodyState extends State<_BusConfigBody> {
+  late bool _enabled;
+  late DateTime _mDep;
+  late DateTime _mArr;
+  late DateTime _eArr;
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = widget.prefs.busMode;
+    _mDep = _fromHhMm(widget.prefs.busMorningDep);
+    _mArr = _fromHhMm(widget.prefs.busMorningArr);
+    _eArr = _fromHhMm(widget.prefs.busEveningArr);
+  }
+
+  DateTime _fromHhMm(String hhmm) {
+    final p = hhmm.split(':');
+    return DateTime(2026, 12, 14, int.parse(p[0]), int.parse(p[1]));
+  }
+
+  String _toHhMm(DateTime dt) =>
+      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
+    final primaryText = isDark ? CupertinoColors.white : CupertinoColors.black;
+    final secondaryText =
+        isDark ? const Color(0xFF98989F) : CupertinoColors.systemGrey;
+
+    return InheritedGlassSurfaceStyle(
+      surfaceStyle: GlassSurfaceStyle.solid,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sheetHeader(
+              context: context,
+              eyebrow: 'COMMUTE SCHEDULE',
+              title: 'College Bus',
+              primaryText: primaryText,
+              secondaryText: secondaryText,
+            ),
+            const SizedBox(height: 16),
+            GlassGroupedSection(
+              surfaceStyle: GlassSurfaceStyle.solid,
+              margin: EdgeInsets.zero,
+              children: [
+                GlassListTile(
+                  leading: Icon(CupertinoIcons.bus, size: 18, color: secondaryText),
+                  title: Text('Enable Bus Mode',
+                      style: TextStyle(color: primaryText)),
+                  subtitle: Text(
+                    'Hides next-day details during evening ride home',
+                    style: TextStyle(fontSize: 12, color: secondaryText),
+                  ),
+                  trailing: GlassSwitch(
+                    value: _enabled,
+                    onChanged: (v) => setState(() => _enabled = v),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            _label('MORNING BUS TO CAMPUS', secondaryText),
+            GlassGroupedSection(
+              surfaceStyle: GlassSurfaceStyle.solid,
+              margin: EdgeInsets.zero,
+              children: [
+                GlassListTile(
+                  leading: Icon(CupertinoIcons.sunrise_fill,
+                      size: 18, color: secondaryText),
+                  title: Text('Morning Departure',
+                      style: TextStyle(color: primaryText)),
+                  trailing: GlassDatePicker.compact(
+                    initialDateTime: _mDep,
+                    mode: GlassDatePickerMode.time,
+                    use24hFormat: widget.prefs.is24Hour,
+                    minuteInterval: 5,
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    tintColor: const Color(0xFF0A84FF),
+                    onDateTimeChanged: (dt) => setState(() => _mDep = dt),
+                  ),
+                ),
+                GlassListTile(
+                  leading: Icon(CupertinoIcons.location_fill,
+                      size: 18, color: secondaryText),
+                  title: Text('Campus Arrival',
+                      style: TextStyle(color: primaryText)),
+                  trailing: GlassDatePicker.compact(
+                    initialDateTime: _mArr,
+                    mode: GlassDatePickerMode.time,
+                    use24hFormat: widget.prefs.is24Hour,
+                    minuteInterval: 5,
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    tintColor: const Color(0xFF0A84FF),
+                    onDateTimeChanged: (dt) => setState(() => _mArr = dt),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            _label('EVENING BUS HOME', secondaryText),
+            GlassGroupedSection(
+              surfaceStyle: GlassSurfaceStyle.solid,
+              margin: EdgeInsets.zero,
+              children: [
+                GlassListTile(
+                  leading: Icon(CupertinoIcons.clock_fill,
+                      size: 18, color: secondaryText),
+                  title: Text('Bus Departure',
+                      style: TextStyle(color: primaryText)),
+                  subtitle: Text(
+                    'Fixed departure for all college buses',
+                    style: TextStyle(fontSize: 12, color: secondaryText),
+                  ),
+                  trailing: Text(
+                    TimeEngine.formatTime('16:15', widget.prefs.is24Hour),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: secondaryText,
+                    ),
+                  ),
+                ),
+                GlassListTile(
+                  leading: Icon(CupertinoIcons.house_fill,
+                      size: 18, color: secondaryText),
+                  title: Text('Evening Home Arrival',
+                      style: TextStyle(color: primaryText)),
+                  trailing: GlassDatePicker.compact(
+                    initialDateTime: _eArr,
+                    mode: GlassDatePickerMode.time,
+                    use24hFormat: widget.prefs.is24Hour,
+                    minuteInterval: 5,
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    tintColor: const Color(0xFF0A84FF),
+                    onDateTimeChanged: (dt) => setState(() => _eArr = dt),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            GlassButton.custom(
+              onTap: () {
+                widget.onUpdatePrefs(widget.prefs.copyWith(
+                  busMode: _enabled,
+                  busMorningDep: _toHhMm(_mDep),
+                  busMorningArr: _toHhMm(_mArr),
+                  busEveningArr: _toHhMm(_eArr),
+                ));
+                Navigator.of(context).pop();
+              },
+              width: double.infinity,
+              height: 48,
+              shape: _btnShape,
+              style: GlassButtonStyle.prominent,
+              tintColor: const Color(0xFF0A84FF),
+              child: const Text(
+                'Save Bus Timings',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -499,8 +521,10 @@ class _NotifyClassesBodyState extends State<_NotifyClassesBody> {
               margin: EdgeInsets.zero,
               children: [
                 GlassListTile(
-                  leading: Icon(CupertinoIcons.bell_fill, size: 18, color: secondaryText),
-                  title: Text('Enable Class Alerts', style: TextStyle(color: primaryText)),
+                  leading: Icon(CupertinoIcons.bell_fill,
+                      size: 18, color: secondaryText),
+                  title: Text('Enable Class Alerts',
+                      style: TextStyle(color: primaryText)),
                   subtitle: Text(
                     'Get notified before each class starts',
                     style: TextStyle(fontSize: 12, color: secondaryText),
@@ -512,8 +536,10 @@ class _NotifyClassesBodyState extends State<_NotifyClassesBody> {
                 ),
                 if (_enabled)
                   GlassListTile(
-                    leading: Icon(CupertinoIcons.pause_circle, size: 18, color: secondaryText),
-                    title: Text('Also Notify Breaks', style: TextStyle(color: primaryText)),
+                    leading: Icon(CupertinoIcons.pause_circle_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Also Notify Breaks',
+                        style: TextStyle(color: primaryText)),
                     trailing: GlassSwitch(
                       value: _includeBreaks,
                       onChanged: (v) => setState(() => _includeBreaks = v),
@@ -561,6 +587,7 @@ class _NotifyClassesBodyState extends State<_NotifyClassesBody> {
               onTap: _saving ? () {} : _confirmAndSave,
               width: double.infinity,
               height: 48,
+              shape: _btnShape,
               style: GlassButtonStyle.prominent,
               tintColor: const Color(0xFF0A84FF),
               child: Text(

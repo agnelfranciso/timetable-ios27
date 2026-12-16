@@ -176,7 +176,6 @@ class _MainShellState extends State<MainShell> {
             isDemoMode: _simulatedTime != null,
             onOpenTester: () => setState(() => _tabIndex = 3),
             onNoteChanged: () => setState(() {}),
-            onUpdatePrefs: widget.onUpdatePrefs,
           ),
           WeekScreen(
             now: _now,

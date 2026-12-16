@@ -248,6 +248,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
               onTap: _saveNote,
               width: double.infinity,
               height: 48,
+              shape: const LiquidRoundedSuperellipse(borderRadius: 14),
               style: GlassButtonStyle.prominent,
               tintColor: _saved
                   ? const Color(0xFF30D158)

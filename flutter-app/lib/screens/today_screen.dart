@@ -3,7 +3,6 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
 import '../widgets/faculty_avatars.dart';
-import 'config_sheets.dart';
 import 'slot_detail_sheet.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -14,7 +13,6 @@ class TodayScreen extends StatelessWidget {
   final bool isDemoMode;
   final VoidCallback onOpenTester;
   final VoidCallback onNoteChanged;
-  final ValueChanged<UserPrefs> onUpdatePrefs;
 
   const TodayScreen({
     super.key,
@@ -25,7 +23,6 @@ class TodayScreen extends StatelessWidget {
     required this.isDemoMode,
     required this.onOpenTester,
     required this.onNoteChanged,
-    required this.onUpdatePrefs,
   });
 
   @override
@@ -325,60 +322,6 @@ class TodayScreen extends StatelessWidget {
                       borderColor: borderColor,
                       primaryText: primaryText,
                       secondaryText: secondaryText,
-                    ),
-                  ),
-                ],
-              ),
-
-              // 2-card Quick Commute & Notify Row (equal width, interactive popups)
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => showBusConfiguratorSheet(
-                        context: context,
-                        prefs: prefs,
-                        onUpdatePrefs: onUpdatePrefs,
-                      ),
-                      child: _QuickActionCard(
-                        icon: CupertinoIcons.bus,
-                        accent: const Color(0xFF0A84FF),
-                        title: 'College Bus',
-                        subtitle: prefs.busMode
-                            ? '${TimeEngine.formatTimeShort(prefs.busMorningDep, prefs.is24Hour)} · ${TimeEngine.formatTimeShort('16:15', prefs.is24Hour)}'
-                            : 'Off',
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => showNotifyClassesSheet(
-                        context: context,
-                        prefs: prefs,
-                        onUpdatePrefs: onUpdatePrefs,
-                      ),
-                      child: _QuickActionCard(
-                        icon: prefs.notifyEnabled
-                            ? CupertinoIcons.bell_fill
-                            : CupertinoIcons.bell,
-                        accent: prefs.notifyEnabled
-                            ? const Color(0xFF30D158)
-                            : secondaryText,
-                        title: 'Notify Classes',
-                        subtitle: prefs.notifyEnabled
-                            ? '${prefs.notifyMinutesBefore}m before'
-                            : 'Tap to set',
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                      ),
                     ),
                   ),
                 ],
@@ -715,75 +658,6 @@ class _GlanceStatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 11, color: secondaryText),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuickActionCard extends StatelessWidget {
-  final IconData icon;
-  final Color accent;
-  final String title;
-  final String subtitle;
-  final Color cardBg;
-  final Color borderColor;
-  final Color primaryText;
-  final Color secondaryText;
-
-  const _QuickActionCard({
-    required this.icon,
-    required this.accent,
-    required this.title,
-    required this.subtitle,
-    required this.cardBg,
-    required this.borderColor,
-    required this.primaryText,
-    required this.secondaryText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: accent),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: primaryText,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: secondaryText),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            CupertinoIcons.chevron_right,
-            size: 13,
-            color: secondaryText.withValues(alpha: 0.6),
           ),
         ],
       ),
