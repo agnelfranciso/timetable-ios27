@@ -81,7 +81,7 @@ val DarkApplePalette = ApplePalette(
     accentGreen = AppleColors.GreenDark
 )
 
-val LocalApplePalette = staticCompositionLocalOf { LightApplePalette }
+val LocalApplePalette = staticCompositionLocalOf { DarkApplePalette }
 
 object AppleType {
     val LargeTitle = TextStyle(fontFamily = SFPro, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.8).sp)
@@ -97,7 +97,7 @@ object AppleType {
 
 @Composable
 fun AppleLiquidGlassTheme(
-    isDark: Boolean = false,
+    isDark: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val palette = if (isDark) DarkApplePalette else LightApplePalette
