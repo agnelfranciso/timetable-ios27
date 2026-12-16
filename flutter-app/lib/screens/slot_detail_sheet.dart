@@ -1,0 +1,269 @@
+import 'package:flutter/cupertino.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import '../logic/time_engine.dart';
+import '../models/timetable_data.dart';
+import '../widgets/faculty_avatars.dart';
+
+Future<void> showSlotDetailSheet({
+  required BuildContext context,
+  required int dayIndex,
+  required PeriodSlot slot,
+  required UserPrefs prefs,
+  required PrefsStore store,
+  required VoidCallback onNoteChanged,
+}) {
+  final resolved = TimetableData.resolve(slot, prefs);
+  final dayName = TimetableData.dayNames[dayIndex];
+  final initialNote = store.getNote(dayIndex, slot.start);
+
+  return GlassModalSheet.show(
+    context: context,
+    surfaceStyle: GlassSurfaceStyle.solid,
+    initialDetent: GlassSheetDetent.half,
+    detents: const [GlassSheetDetent.half, GlassSheetDetent.full],
+    builder: (sheetCtx) {
+      return _SlotDetailBody(
+        dayIndex: dayIndex,
+        dayName: dayName,
+        slot: slot,
+        resolved: resolved,
+        prefs: prefs,
+        store: store,
+        initialNote: initialNote,
+        onNoteChanged: onNoteChanged,
+      );
+    },
+  );
+}
+
+class _SlotDetailBody extends StatefulWidget {
+  final int dayIndex;
+  final String dayName;
+  final PeriodSlot slot;
+  final ResolvedSlot resolved;
+  final UserPrefs prefs;
+  final PrefsStore store;
+  final String initialNote;
+  final VoidCallback onNoteChanged;
+
+  const _SlotDetailBody({
+    required this.dayIndex,
+    required this.dayName,
+    required this.slot,
+    required this.resolved,
+    required this.prefs,
+    required this.store,
+    required this.initialNote,
+    required this.onNoteChanged,
+  });
+
+  @override
+  State<_SlotDetailBody> createState() => _SlotDetailBodyState();
+}
+
+class _SlotDetailBodyState extends State<_SlotDetailBody> {
+  late final TextEditingController _controller;
+  bool _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialNote);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveNote() async {
+    await widget.store.saveNote(
+      widget.dayIndex,
+      widget.slot.start,
+      _controller.text.trim(),
+    );
+    widget.onNoteChanged();
+    if (mounted) {
+      setState(() => _saved = true);
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) setState(() => _saved = false);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
+    final primaryText = isDark ? CupertinoColors.white : CupertinoColors.black;
+    final secondaryText = isDark
+        ? CupertinoColors.systemGrey.darkColor
+        : CupertinoColors.systemGrey;
+    final surfaceBg =
+        isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+
+    final startStr =
+        TimeEngine.formatTime(widget.slot.start, widget.prefs.is24Hour);
+    final endStr = TimeEngine.formatTime(widget.slot.end, widget.prefs.is24Hour);
+    final duration =
+        TimeEngine.toMin(widget.slot.end) - TimeEngine.toMin(widget.slot.start);
+
+    return InheritedGlassSurfaceStyle(
+      surfaceStyle: GlassSurfaceStyle.solid,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${widget.dayName.toUpperCase()} · $startStr – $endStr',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.6,
+                          color: secondaryText,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        widget.resolved.title,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                          color: primaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GlassIconButton(
+                  icon: const Icon(CupertinoIcons.xmark, size: 18),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            GlassGroupedSection(
+              surfaceStyle: GlassSurfaceStyle.solid,
+              children: [
+                GlassListTile(
+                  leading: const Icon(CupertinoIcons.clock, size: 20),
+                  title: const Text('Duration'),
+                  trailing: Text(
+                    '$duration min',
+                    style: TextStyle(color: secondaryText),
+                  ),
+                ),
+                if (widget.resolved.code.isNotEmpty)
+                  GlassListTile(
+                    leading: const Icon(CupertinoIcons.number, size: 20),
+                    title: const Text('Course Code'),
+                    trailing: Text(
+                      '${widget.resolved.nba} · ${widget.resolved.code}',
+                      style: TextStyle(color: secondaryText),
+                    ),
+                  ),
+                if (widget.resolved.credits > 0)
+                  GlassListTile(
+                    leading: const Icon(CupertinoIcons.star, size: 20),
+                    title: const Text('Credits'),
+                    trailing: Text(
+                      '${widget.resolved.credits}',
+                      style: TextStyle(color: secondaryText),
+                    ),
+                  ),
+                if (widget.resolved.tag != null)
+                  GlassListTile(
+                    leading: const Icon(CupertinoIcons.tag, size: 20),
+                    title: const Text('Session Type'),
+                    trailing: Text(
+                      widget.resolved.tag!,
+                      style: TextStyle(color: secondaryText),
+                    ),
+                  ),
+              ],
+            ),
+            if (widget.resolved.faculty.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Text(
+                'FACULTY',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.6,
+                  color: secondaryText,
+                ),
+              ),
+              const SizedBox(height: 8),
+              GlassGroupedSection(
+                surfaceStyle: GlassSurfaceStyle.solid,
+                children: [
+                  for (final name in widget.resolved.faculty)
+                    GlassListTile(
+                      leading: FacultyAvatarStack(
+                        facultyNames: [name],
+                        size: 32,
+                        borderColor: surfaceBg,
+                      ),
+                      title: Text(name),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 18),
+            Text(
+              'PERSONAL NOTE',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
+                color: secondaryText,
+              ),
+            ),
+            const SizedBox(height: 8),
+            CupertinoTextField(
+              controller: _controller,
+              maxLines: 3,
+              placeholder: 'Add assignment, room number, or reminder...',
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF2C2C2E)
+                    : const Color(0xFFE5E5EA),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              style: TextStyle(color: primaryText, fontSize: 15),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: GlassButton(
+                onTap: _saveNote,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _saved
+                          ? CupertinoIcons.checkmark_circle_fill
+                          : CupertinoIcons.doc_text,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(_saved ? 'Saved' : 'Save Note'),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

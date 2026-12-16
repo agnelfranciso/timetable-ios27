@@ -60,7 +60,6 @@ import `in`.ac.jecc.timetable.ui.glass.ClearGlassPill
 import `in`.ac.jecc.timetable.ui.glass.ClearLiquidGlassDock
 import `in`.ac.jecc.timetable.ui.glass.GlassTabItem
 import `in`.ac.jecc.timetable.ui.screens.SettingsScreen
-import `in`.ac.jecc.timetable.ui.screens.SettingsSheet
 import `in`.ac.jecc.timetable.ui.screens.SimPreset
 import `in`.ac.jecc.timetable.ui.screens.SlotDetailSheet
 import `in`.ac.jecc.timetable.ui.screens.SubjectsScreen
@@ -104,7 +103,6 @@ fun TimetableApp(
     var currentTab by remember { mutableStateOf("today") }
     var selectedDay by remember { mutableStateOf<Int?>(null) }
     var inspectedSlot by remember { mutableStateOf<Pair<Int, PeriodSlot>?>(null) }
-    var showSettings by remember { mutableStateOf(false) }
     var noteTick by remember { mutableIntStateOf(0) }
     var simPreset by remember { mutableStateOf<SimPreset?>(null) }
 
@@ -275,7 +273,7 @@ fun TimetableApp(
                 selectedId = currentTab,
                 onSelect = { currentTab = it },
                 actionIcon = Icons.Rounded.Tune,
-                onActionClick = { showSettings = true }
+                onActionClick = { currentTab = "settings" }
             )
         }
     }
@@ -288,14 +286,6 @@ fun TimetableApp(
             prefsStore = prefsStore,
             onDismiss = { inspectedSlot = null },
             onNoteSaved = { noteTick++ }
-        )
-    }
-
-    if (showSettings) {
-        SettingsSheet(
-            prefs = prefs,
-            onUpdatePrefs = onUpdatePrefs,
-            onDismiss = { showSettings = false }
         )
     }
 }
