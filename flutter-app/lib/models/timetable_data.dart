@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -253,7 +254,16 @@ class TimetableData {
     'Mr. Joyel P R': 'assets/images/joyel-pr.jpg',
   };
 
-  static const Map<String, SubjectInfo> subjects = {
+  static String semesterLabel = 'IV Semester · 2026–27';
+  static String batchLabel = '2025 Admission';
+  static String department = 'B.TECH CSE · CYBER SECURITY';
+  static String collegeName = 'Jyothi Engineering College';
+  static int totalCredits = 24;
+  static String coordinators = 'Ms. Urmila M M · Ms. Geetha P V';
+  static String timetableCoordinator = 'Ms. Sagna L T';
+  static int dataVersion = 1;
+
+  static Map<String, SubjectInfo> subjects = {
     'MIS': SubjectInfo(
       key: 'MIS',
       nba: 'C201',
@@ -425,7 +435,7 @@ class TimetableData {
     ),
   };
 
-  static const List<String> catalogKeys = [
+  static List<String> catalogKeys = [
     'MIS',
     'DBMS',
     'OS',
@@ -436,7 +446,7 @@ class TimetableData {
     'DBMSLAB',
   ];
 
-  static const Map<int, List<PeriodSlot>> schedule = {
+  static Map<int, List<PeriodSlot>> schedule = {
     1: [
       PeriodSlot('09:00', '09:50', 'COA'),
       PeriodSlot('09:50', '10:40', 'OS', suffix: '(T)', note: 'Tutorial hour (T) for Operating Systems.'),
@@ -549,6 +559,88 @@ class TimetableData {
         type == SlotType.lab ||
         type == SlotType.activity;
   }
+
+  static void applyRemoteConfig(Map<String, dynamic> row) {
+    try {
+      final rawSubjects = row['subjects_json'];
+      final rawSchedule = row['schedule_json'];
+      final subMap = rawSubjects is String
+          ? jsonDecode(rawSubjects) as Map<String, dynamic>
+          : rawSubjects as Map<String, dynamic>;
+      final schMap = rawSchedule is String
+          ? jsonDecode(rawSchedule) as Map<String, dynamic>
+          : rawSchedule as Map<String, dynamic>;
+
+      final parsedSubjects = <String, SubjectInfo>{};
+      final parsedCatalog = <String>[];
+      subMap.forEach((key, val) {
+        final m = val as Map<String, dynamic>;
+        final typeStr = (m['type'] ?? 'theory').toString();
+        final type = SlotType.values.firstWhere(
+          (e) => e.name == typeStr,
+          orElse: () => SlotType.theory,
+        );
+        final facList = (m['facultyList'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList();
+        final credits = int.tryParse('${m['credits'] ?? 0}') ?? 0;
+        parsedSubjects[key] = SubjectInfo(
+          key: key,
+          nba: (m['nba'] ?? '—').toString(),
+          code: (m['code'] ?? '').toString(),
+          name: (m['name'] ?? key).toString(),
+          short: (m['short'] ?? key).toString(),
+          credits: credits,
+          type: type,
+          faculty: (m['faculty'] ?? '').toString(),
+          facultyList: facList,
+          color: subjects[key]?.color ?? CupertinoColors.systemBlue,
+          note: (m['note'] ?? '').toString(),
+        );
+        if (credits > 0 && key != 'LAB') {
+          parsedCatalog.add(key);
+        }
+      });
+
+      final parsedSchedule = <int, List<PeriodSlot>>{};
+      schMap.forEach((dayStr, val) {
+        final day = int.tryParse(dayStr);
+        if (day == null) return;
+        final list = (val as List<dynamic>).map((item) {
+          final m = item as Map<String, dynamic>;
+          return PeriodSlot(
+            (m['start'] ?? '09:00').toString(),
+            (m['end'] ?? '09:50').toString(),
+            (m['ref'] ?? 'BREAK').toString(),
+            suffix: (m['suffix'] ?? '').toString(),
+            label: (m['label'] ?? '').toString(),
+            labDay: (m['labDay'] ?? '').toString(),
+            note: (m['note'] ?? '').toString(),
+          );
+        }).toList();
+        parsedSchedule[day] = list;
+      });
+
+      if (parsedSubjects.isNotEmpty && parsedSchedule.isNotEmpty) {
+        subjects = parsedSubjects;
+        if (parsedCatalog.isNotEmpty) catalogKeys = parsedCatalog;
+        schedule = parsedSchedule;
+        semesterLabel =
+            (row['semester_label'] ?? semesterLabel).toString();
+        batchLabel = (row['batch_label'] ?? batchLabel).toString();
+        department = (row['department'] ?? department).toString();
+        collegeName = (row['college_name'] ?? collegeName).toString();
+        totalCredits =
+            int.tryParse('${row['total_credits'] ?? totalCredits}') ??
+                totalCredits;
+        coordinators = (row['coordinators'] ?? coordinators).toString();
+        timetableCoordinator =
+            (row['timetable_coordinator'] ?? timetableCoordinator).toString();
+        dataVersion =
+            int.tryParse('${row['data_version'] ?? dataVersion}') ?? dataVersion;
+      }
+    } catch (_) {}
+  }
 }
 
 class PrefsStore {
@@ -624,5 +716,19 @@ class PrefsStore {
     for (final k in keys) {
       await _sp.remove(k);
     }
+  }
+
+  Map<String, dynamic>? loadCachedTimetable() {
+    final raw = _sp.getString('cached_timetable_config');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveCachedTimetable(Map<String, dynamic> row) async {
+    await _sp.setString('cached_timetable_config', jsonEncode(row));
   }
 }

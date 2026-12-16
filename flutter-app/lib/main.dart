@@ -8,6 +8,7 @@ import 'screens/settings_screen.dart';
 import 'screens/subjects_screen.dart';
 import 'screens/today_screen.dart';
 import 'screens/week_screen.dart';
+import 'services/neon_sync_service.dart';
 import 'services/notification_service.dart';
 
 Future<void> main() async {
@@ -16,6 +17,10 @@ Future<void> main() async {
   await NotificationService.instance.init();
   final sp = await SharedPreferences.getInstance();
   final store = PrefsStore(sp);
+  final cached = store.loadCachedTimetable();
+  if (cached != null) {
+    TimetableData.applyRemoteConfig(cached);
+  }
   runApp(TimetableApp(store: store));
 }
 
@@ -92,11 +97,13 @@ class _MainShellState extends State<MainShell> {
   DateTime? _simulatedTime;
   late DateTime _now;
   Timer? _timer;
+  AppReleaseInfo? _latestRelease;
 
   @override
   void initState() {
     super.initState();
     _now = DateTime.now();
+    _syncFromNeon();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
@@ -107,6 +114,18 @@ class _MainShellState extends State<MainShell> {
           _now = DateTime.now();
         }
       });
+    });
+  }
+
+  Future<void> _syncFromNeon() async {
+    final res = await NeonSyncService.instance.syncAll();
+    if (!mounted) return;
+    if (res.timetableConfig != null) {
+      TimetableData.applyRemoteConfig(res.timetableConfig!);
+      await widget.store.saveCachedTimetable(res.timetableConfig!);
+    }
+    setState(() {
+      if (res.latestRelease != null) _latestRelease = res.latestRelease;
     });
   }
 
@@ -190,6 +209,8 @@ class _MainShellState extends State<MainShell> {
             simulatedTime: _simulatedTime,
             onSetSimulatedTime: _setSimulatedTime,
             onClearNotes: _clearNotes,
+            latestRelease: _latestRelease,
+            onSyncNow: _syncFromNeon,
           ),
         ],
       ),

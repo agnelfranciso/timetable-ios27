@@ -4,6 +4,184 @@ import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
 import '../widgets/faculty_avatars.dart';
 
+Future<void> showSubjectDetailSheet({
+  required BuildContext context,
+  required SubjectInfo subject,
+  required UserPrefs prefs,
+}) {
+  return GlassModalSheet.show(
+    context: context,
+    surfaceStyle: GlassSurfaceStyle.solid,
+    initialState: GlassSheetState.half,
+    builder: (sheetCtx) {
+      final isDark = CupertinoTheme.of(sheetCtx).brightness == Brightness.dark;
+      final primaryText =
+          isDark ? CupertinoColors.white : CupertinoColors.black;
+      final secondaryText =
+          isDark ? const Color(0xFF98989F) : CupertinoColors.systemGrey;
+      final surfaceBg =
+          isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+
+      // Collect weekly occurrences of this subject
+      final occurrences = <({String day, String time, String suffix})>[];
+      for (final day in TimetableData.weekdays) {
+        final slots = TimetableData.schedule[day] ?? const [];
+        for (final s in slots) {
+          final matchLab = (subject.key == 'OSLAB' || subject.key == 'DBMSLAB') &&
+              s.ref == 'LAB';
+          if (s.ref == subject.key || matchLab) {
+            occurrences.add((
+              day: TimetableData.dayNames[day],
+              time:
+                  '${TimeEngine.formatTime(s.start, prefs.is24Hour)} – ${TimeEngine.formatTime(s.end, prefs.is24Hour)}',
+              suffix: s.suffix,
+            ));
+          }
+        }
+      }
+
+      return InheritedGlassSurfaceStyle(
+        surfaceStyle: GlassSurfaceStyle.solid,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${subject.nba} · ${subject.code}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.6,
+                            color: secondaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          subject.name,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                            color: primaryText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  GlassIconButton(
+                    icon: const Icon(CupertinoIcons.xmark, size: 18),
+                    onPressed: () => Navigator.of(sheetCtx).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              GlassGroupedSection(
+                surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
+                children: [
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.star_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Credits', style: TextStyle(color: primaryText)),
+                    trailing: Text(
+                      '${subject.credits}',
+                      style: TextStyle(color: secondaryText),
+                    ),
+                  ),
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.tag_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Short Code',
+                        style: TextStyle(color: primaryText)),
+                    trailing: Text(
+                      subject.short,
+                      style: TextStyle(color: secondaryText),
+                    ),
+                  ),
+                ],
+              ),
+              if (subject.facultyList.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(
+                  'FACULTY',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.6,
+                    color: secondaryText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GlassGroupedSection(
+                  surfaceStyle: GlassSurfaceStyle.solid,
+                  margin: EdgeInsets.zero,
+                  children: [
+                    for (final name in subject.facultyList)
+                      GlassListTile(
+                        leading: FacultyAvatarStack(
+                          facultyNames: [name],
+                          size: 32,
+                          borderColor: surfaceBg,
+                        ),
+                        title:
+                            Text(name, style: TextStyle(color: primaryText)),
+                      ),
+                  ],
+                ),
+              ],
+              if (occurrences.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(
+                  'WEEKLY SCHEDULE (${occurrences.length})',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.6,
+                    color: secondaryText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GlassGroupedSection(
+                  surfaceStyle: GlassSurfaceStyle.solid,
+                  margin: EdgeInsets.zero,
+                  children: [
+                    for (final occ in occurrences)
+                      GlassListTile(
+                        leading: Icon(CupertinoIcons.calendar,
+                            size: 18, color: secondaryText),
+                        title: Text(
+                          occ.suffix.isNotEmpty
+                              ? '${occ.day} ${occ.suffix}'
+                              : occ.day,
+                          style: TextStyle(color: primaryText),
+                        ),
+                        trailing: Text(
+                          occ.time,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: secondaryText,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
 Future<void> showSlotDetailSheet({
   required BuildContext context,
   required int dayIndex,

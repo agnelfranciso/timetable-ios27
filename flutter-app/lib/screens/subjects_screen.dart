@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../models/timetable_data.dart';
 import '../widgets/faculty_avatars.dart';
+import 'slot_detail_sheet.dart';
 
 class SubjectsScreen extends StatelessWidget {
   final UserPrefs prefs;
@@ -45,7 +46,7 @@ class SubjectsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'B.TECH CSE · CYBER SECURITY',
+                          TimetableData.department,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -55,7 +56,7 @@ class SubjectsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'IV Semester · 2026–27',
+                          TimetableData.semesterLabel,
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -64,7 +65,7 @@ class SubjectsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Jyothi Engineering College · 2025 Admission',
+                          '${TimetableData.collegeName} · ${TimetableData.batchLabel}',
                           style: TextStyle(
                             fontSize: 13,
                             color: secondaryText,
@@ -76,7 +77,7 @@ class SubjectsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          '24',
+                          '${TimetableData.totalCredits}',
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w700,
@@ -99,6 +100,7 @@ class SubjectsScreen extends StatelessWidget {
                 children: [
                   for (final key in TimetableData.catalogKeys)
                     _buildSubjectTile(
+                      context,
                       key,
                       cardBg,
                       primaryText,
@@ -125,7 +127,7 @@ class SubjectsScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      'Ms. Urmila M M · Ms. Geetha P V',
+                      TimetableData.coordinators,
                       style: TextStyle(fontSize: 12, color: secondaryText),
                     ),
                   ),
@@ -143,7 +145,7 @@ class SubjectsScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      'Ms. Sagna L T',
+                      TimetableData.timetableCoordinator,
                       style: TextStyle(fontSize: 12, color: secondaryText),
                     ),
                   ),
@@ -157,6 +159,7 @@ class SubjectsScreen extends StatelessWidget {
   }
 
   Widget _buildSubjectTile(
+    BuildContext context,
     String key,
     Color cardBg,
     Color primaryText,
@@ -164,6 +167,11 @@ class SubjectsScreen extends StatelessWidget {
   ) {
     final subj = TimetableData.subjects[key]!;
     return GlassListTile(
+      onTap: () => showSubjectDetailSheet(
+        context: context,
+        subject: subj,
+        prefs: prefs,
+      ),
       leading: SizedBox(
         width: 56,
         child: Align(

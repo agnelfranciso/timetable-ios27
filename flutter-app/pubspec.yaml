@@ -1,7 +1,7 @@
 name: timetable_ios27
 description: JEC IV Semester CSE (Cyber Security) Timetable with iOS 27 Liquid Glass UI.
 publish_to: 'none'
-version: 2.1.0+3
+version: 2.2.0+4
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -14,6 +14,7 @@ dependencies:
   shared_preferences: ^2.3.5
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.0
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:

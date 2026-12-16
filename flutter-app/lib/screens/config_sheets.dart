@@ -1,10 +1,166 @@
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
+import '../services/neon_sync_service.dart';
 import '../services/notification_service.dart';
 
 const _btnShape = LiquidRoundedSuperellipse(borderRadius: 14);
+
+Future<void> showAppUpdateSheet({
+  required BuildContext context,
+  required AppReleaseInfo? release,
+  required VoidCallback onSyncNow,
+}) {
+  return GlassModalSheet.show(
+    context: context,
+    surfaceStyle: GlassSurfaceStyle.solid,
+    initialState: GlassSheetState.half,
+    builder: (ctx) {
+      final isDark = CupertinoTheme.of(ctx).brightness == Brightness.dark;
+      final primaryText =
+          isDark ? CupertinoColors.white : CupertinoColors.black;
+      final secondaryText =
+          isDark ? const Color(0xFF98989F) : CupertinoColors.systemGrey;
+      final hasUpdate = release != null &&
+          release.buildNumber > NeonSyncService.currentBuildNumber;
+
+      Future<void> openUrl(String url) async {
+        if (url.isEmpty) return;
+        final uri = Uri.tryParse(url);
+        if (uri != null) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      }
+
+      return InheritedGlassSurfaceStyle(
+        surfaceStyle: GlassSurfaceStyle.solid,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sheetHeader(
+                context: ctx,
+                eyebrow: 'NEON CLOUD & GITHUB',
+                title: hasUpdate ? 'Update Available' : 'App & Timetable Sync',
+                primaryText: primaryText,
+                secondaryText: secondaryText,
+              ),
+              const SizedBox(height: 16),
+              GlassGroupedSection(
+                surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
+                children: [
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.device_phone_portrait,
+                        size: 18, color: secondaryText),
+                    title: Text('Installed Version',
+                        style: TextStyle(color: primaryText)),
+                    trailing: Text(
+                      'v${NeonSyncService.currentVersion} (${NeonSyncService.currentBuildNumber})',
+                      style: TextStyle(color: secondaryText),
+                    ),
+                  ),
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.cloud_download_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('Latest Release',
+                        style: TextStyle(color: primaryText)),
+                    trailing: Text(
+                      release != null
+                          ? 'v${release.version} (${release.buildNumber})'
+                          : 'v${NeonSyncService.currentVersion}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: hasUpdate
+                            ? const Color(0xFF30D158)
+                            : secondaryText,
+                      ),
+                    ),
+                  ),
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.calendar,
+                        size: 18, color: secondaryText),
+                    title: Text('Timetable Data',
+                        style: TextStyle(color: primaryText)),
+                    trailing: Text(
+                      '${TimetableData.semesterLabel} · v${TimetableData.dataVersion}',
+                      style: TextStyle(fontSize: 12, color: secondaryText),
+                    ),
+                  ),
+                ],
+              ),
+              if (release != null && release.releaseNotes.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  release.releaseNotes,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: secondaryText,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              if (hasUpdate) ...[
+                GlassButton.custom(
+                  onTap: () => openUrl(release.apkUrl),
+                  width: double.infinity,
+                  height: 48,
+                  shape: _btnShape,
+                  style: GlassButtonStyle.prominent,
+                  tintColor: const Color(0xFF30D158),
+                  child: const Text(
+                    'Download New APK',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              GlassButton.custom(
+                onTap: () {
+                  onSyncNow();
+                  Navigator.of(ctx).pop();
+                },
+                width: double.infinity,
+                height: 48,
+                shape: _btnShape,
+                style: GlassButtonStyle.prominent,
+                tintColor: const Color(0xFF0A84FF),
+                child: const Text(
+                  'Sync Timetable Now',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: CupertinoColors.white,
+                  ),
+                ),
+              ),
+              if (release != null && release.githubRepoUrl.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Center(
+                  child: CupertinoButton(
+                    onPressed: () => openUrl(release.githubRepoUrl),
+                    child: const Text(
+                      'Open GitHub Repository',
+                      style: TextStyle(fontSize: 14, color: Color(0xFF0A84FF)),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
 
 Future<void> showAcademicAllocatorSheet({
   required BuildContext context,

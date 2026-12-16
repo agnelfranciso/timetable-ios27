@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
+import '../services/neon_sync_service.dart';
 import 'config_sheets.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -10,6 +11,8 @@ class SettingsScreen extends StatelessWidget {
   final DateTime? simulatedTime;
   final ValueChanged<DateTime?> onSetSimulatedTime;
   final VoidCallback onClearNotes;
+  final AppReleaseInfo? latestRelease;
+  final VoidCallback onSyncNow;
 
   const SettingsScreen({
     super.key,
@@ -18,6 +21,8 @@ class SettingsScreen extends StatelessWidget {
     required this.simulatedTime,
     required this.onSetSimulatedTime,
     required this.onClearNotes,
+    this.latestRelease,
+    required this.onSyncNow,
   });
 
   @override
@@ -181,11 +186,39 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 22),
-              _sectionHeader('DEVELOPER & DATA', secondaryText),
+              _sectionHeader('UPDATES & DEVELOPER', secondaryText),
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
                 margin: EdgeInsets.zero,
                 children: [
+                  GlassListTile(
+                    leading: Icon(CupertinoIcons.cloud_download_fill,
+                        size: 18, color: secondaryText),
+                    title: Text('App Updates & Live Sync',
+                        style: TextStyle(color: primaryText)),
+                    subtitle: Text(
+                      latestRelease != null &&
+                              latestRelease!.buildNumber >
+                                  NeonSyncService.currentBuildNumber
+                          ? 'Update v${latestRelease!.version} available'
+                          : 'v${NeonSyncService.currentVersion} · Data v${TimetableData.dataVersion}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: latestRelease != null &&
+                                latestRelease!.buildNumber >
+                                    NeonSyncService.currentBuildNumber
+                            ? const Color(0xFF30D158)
+                            : secondaryText,
+                      ),
+                    ),
+                    trailing: Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: secondaryText),
+                    onTap: () => showAppUpdateSheet(
+                      context: context,
+                      release: latestRelease,
+                      onSyncNow: onSyncNow,
+                    ),
+                  ),
                   GlassListTile(
                     leading: Icon(CupertinoIcons.clock_fill,
                         size: 18, color: secondaryText),
