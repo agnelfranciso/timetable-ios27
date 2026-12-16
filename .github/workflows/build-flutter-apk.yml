@@ -30,7 +30,7 @@ jobs:
       - name: Generate Android runner & apply adaptive icon
         working-directory: flutter-app
         run: |
-          flutter create --platforms=android --org in.ac.jecc --project-name timetable_ios27 .
+          flutter create --platforms=android --org ac.jecc --project-name timetable_ios27 .
           rm -rf test
           cp -r icon_res/drawable/* android/app/src/main/res/drawable/
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26
