@@ -2,5 +2,9 @@ node_modules/
 platforms/
 plugins/
 www/
+backup/
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
 *.apk
 *.zip
