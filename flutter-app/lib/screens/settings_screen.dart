@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../logic/time_engine.dart';
 import '../models/timetable_data.dart';
 import '../services/neon_sync_service.dart';
+import 'about_screen.dart';
 import 'config_sheets.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -245,6 +246,31 @@ class SettingsScreen extends StatelessWidget {
                       style: TextStyle(color: CupertinoColors.destructiveRed),
                     ),
                     onTap: () => _confirmClearNotes(context),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+              _sectionHeader('ABOUT', secondaryText),
+              GlassGroupedSection(
+                surfaceStyle: GlassSurfaceStyle.solid,
+                margin: EdgeInsets.zero,
+                children: [
+                  GlassListTile(
+                    leading: const AppIconBadge(size: 28, radius: 7),
+                    title: Text('About App',
+                        style: TextStyle(color: primaryText)),
+                    subtitle: Text(
+                      'Agnel Francis · v${NeonSyncService.currentVersion}',
+                      style: TextStyle(fontSize: 12, color: secondaryText),
+                    ),
+                    trailing: Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: secondaryText),
+                    onTap: () => Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        builder: (_) => const AboutAppScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),
