@@ -391,22 +391,22 @@ object TimeEngine {
         val chosenNext = if (TimetableData.isClassSlot(live)) nextDiff else nextCls
         val isCont = TimetableData.isClassSlot(live) && nextCls != null && isSameAsLive(nextCls)
 
-        val (nextPair, cdLabel, cdTag, cdSec) = if (chosenNext != null) {
-            listOf(
-                d to chosenNext,
-                if (isCont) "After this block" else "Next class in",
-                formatTimeShort(chosenNext.start, is24),
-                secondsUntil(cal, d, chosenNext.start)
-            )
+        val nextPair: Pair<Int, PeriodSlot>
+        val cdLabel: String
+        val cdTag: String
+        val cdSec: Long
+        if (chosenNext != null) {
+            nextPair = d to chosenNext
+            cdLabel = if (isCont) "After this block" else "Next class in"
+            cdTag = formatTimeShort(chosenNext.start, is24)
+            cdSec = secondsUntil(cal, d, chosenNext.start)
         } else {
             val nd = if (d == 5) 1 else d + 1
             val nf = TimetableData.schedule.getValue(nd).first()
-            listOf(
-                nd to nf,
-                if (d == 5) "Monday in" else "Tomorrow in",
-                "${TimetableData.dayNames[nd].take(3)} ${formatTimeShort("09:00", is24)}",
-                secondsUntil(cal, nd, nf.start)
-            )
+            nextPair = nd to nf
+            cdLabel = if (d == 5) "Monday in" else "Tomorrow in"
+            cdTag = "${TimetableData.dayNames[nd].take(3)} ${formatTimeShort("09:00", is24)}"
+            cdSec = secondsUntil(cal, nd, nf.start)
         }
 
         val stMin = toMin(live.start)
@@ -447,8 +447,8 @@ object TimeEngine {
                 subtitle = subText,
                 progress = ProgressInfo(pct, formatTime(live.start, is24), "${remMin}m left", formatTime(live.end, is24)),
                 defaultDay = d, scheduleHeading = TimetableData.dayNames[d], scheduleMeta = "Today",
-                countdownLabel = cdLabel as String, countdownTargetTag = cdTag as String, countdownSec = cdSec as Long,
-                @Suppress("UNCHECKED_CAST") nextSlot = nextPair as Pair<Int, PeriodSlot>,
+                countdownLabel = cdLabel, countdownTargetTag = cdTag, countdownSec = cdSec,
+                nextSlot = nextPair,
                 liveSlot = live, isTodayActive = true, isContinuousBlock = isCont
             )
         }
@@ -464,8 +464,8 @@ object TimeEngine {
             subtitle = if (nextCls != null) "Next up: $nextName at ${formatTime(nextCls.start, is24)}" else "Wrapping up the day.",
             progress = ProgressInfo(pct, formatTime(live.start, is24), "${remMin}m left", formatTime(live.end, is24)),
             defaultDay = d, scheduleHeading = TimetableData.dayNames[d], scheduleMeta = "Today",
-            countdownLabel = cdLabel as String, countdownTargetTag = cdTag as String, countdownSec = cdSec as Long,
-            @Suppress("UNCHECKED_CAST") nextSlot = nextPair as Pair<Int, PeriodSlot>,
+            countdownLabel = cdLabel, countdownTargetTag = cdTag, countdownSec = cdSec,
+            nextSlot = nextPair,
             liveSlot = live, isTodayActive = true
         )
     }

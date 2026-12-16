@@ -47,5 +47,4 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("io.github.schott12521:cupertino-icons-extended:2.3.1")
 }

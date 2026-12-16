@@ -46,8 +46,8 @@ import `in`.ac.jecc.timetable.ui.glass.AppleSwitch
 import `in`.ac.jecc.timetable.ui.glass.LiquidGlassCard
 import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.AppleType
-import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
-import io.github.alexzhirkevich.cupertino.icons.outlined.Checkmark
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -225,7 +225,7 @@ fun SettingsSheet(
                     ) {
                         Text(opt.label, style = AppleType.Body)
                         if (prefs.pe == opt) {
-                            Icon(CupertinoIcons.Outlined.Checkmark, contentDescription = null, tint = AppleColors.Blue, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = AppleColors.Blue, modifier = Modifier.size(18.dp))
                         }
                     }
                     if (idx < PeElective.entries.lastIndex) HorizontalDivider(color = Color(0x16FFFFFF))
@@ -246,7 +246,7 @@ fun SettingsSheet(
                     ) {
                         Text(opt.label, style = AppleType.Body)
                         if (prefs.monLab == opt) {
-                            Icon(CupertinoIcons.Outlined.Checkmark, contentDescription = null, tint = AppleColors.Blue, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = AppleColors.Blue, modifier = Modifier.size(18.dp))
                         }
                     }
                     if (idx < LabChoice.entries.lastIndex) HorizontalDivider(color = Color(0x16FFFFFF))
@@ -267,7 +267,7 @@ fun SettingsSheet(
                     ) {
                         Text(opt.label, style = AppleType.Body)
                         if (prefs.thuLab == opt) {
-                            Icon(CupertinoIcons.Outlined.Checkmark, contentDescription = null, tint = AppleColors.Blue, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = AppleColors.Blue, modifier = Modifier.size(18.dp))
                         }
                     }
                     if (idx < LabChoice.entries.lastIndex) HorizontalDivider(color = Color(0x16FFFFFF))

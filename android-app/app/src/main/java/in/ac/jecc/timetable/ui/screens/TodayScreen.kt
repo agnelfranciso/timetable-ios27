@@ -52,28 +52,29 @@ import `in`.ac.jecc.timetable.ui.glass.LiquidGlassPill
 import `in`.ac.jecc.timetable.ui.glass.appleElasticTap
 import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.AppleType
-import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
-import io.github.alexzhirkevich.cupertino.icons.outlined.Book
-import io.github.alexzhirkevich.cupertino.icons.outlined.CheckmarkCircle
-import io.github.alexzhirkevich.cupertino.icons.outlined.ChevronRight
-import io.github.alexzhirkevich.cupertino.icons.outlined.CupAndSaucer
-import io.github.alexzhirkevich.cupertino.icons.outlined.Flame
-import io.github.alexzhirkevich.cupertino.icons.outlined.Lightbulb
-import io.github.alexzhirkevich.cupertino.icons.outlined.Pencil
-import io.github.alexzhirkevich.cupertino.icons.outlined.Sparkles
-import io.github.alexzhirkevich.cupertino.icons.outlined.Terminal
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.LocalCafe
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Terminal
 import java.util.Calendar
 
 fun slotIcon(slot: PeriodSlot, type: SlotType): ImageVector = when {
-    slot.ref == "LUNCH" -> CupertinoIcons.Outlined.CupAndSaucer
-    slot.ref == "BREAK" -> CupertinoIcons.Outlined.CupAndSaucer
-    slot.ref == "PT" -> CupertinoIcons.Outlined.Flame
-    type == SlotType.FREE -> CupertinoIcons.Outlined.CheckmarkCircle
-    type == SlotType.LAB -> CupertinoIcons.Outlined.Terminal
-    slot.suffix == "(R)" -> CupertinoIcons.Outlined.Lightbulb
-    slot.suffix == "(T)" -> CupertinoIcons.Outlined.Pencil
-    type == SlotType.ACTIVITY -> CupertinoIcons.Outlined.Sparkles
-    else -> CupertinoIcons.Outlined.Book
+    slot.ref == "LUNCH" -> Icons.Rounded.Restaurant
+    slot.ref == "BREAK" -> Icons.Rounded.LocalCafe
+    slot.ref == "PT" -> Icons.Rounded.FitnessCenter
+    type == SlotType.FREE -> Icons.Rounded.CheckCircle
+    type == SlotType.LAB -> Icons.Rounded.Terminal
+    slot.suffix == "(R)" -> Icons.Rounded.Lightbulb
+    slot.suffix == "(T)" -> Icons.Rounded.Edit
+    type == SlotType.ACTIVITY -> Icons.Rounded.AutoAwesome
+    else -> Icons.Rounded.AutoStories
 }
 
 @Composable
@@ -530,10 +531,10 @@ fun TodayScreen(
                     if (!isBreak) {
                         FacultyAvatarStack(facultyNames = res.subject.facultyList, size = 22.dp)
                         Icon(
-                            imageVector = CupertinoIcons.Outlined.ChevronRight,
+                            imageVector = Icons.Rounded.ChevronRight,
                             contentDescription = null,
                             tint = AppleColors.QuaternaryLabel,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }

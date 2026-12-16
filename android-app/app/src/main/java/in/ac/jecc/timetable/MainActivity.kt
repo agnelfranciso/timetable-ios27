@@ -55,11 +55,11 @@ import `in`.ac.jecc.timetable.ui.screens.WeekScreen
 import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.AppleLiquidGlassTheme
 import `in`.ac.jecc.timetable.ui.theme.AppleType
-import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
-import io.github.alexzhirkevich.cupertino.icons.outlined.Book
-import io.github.alexzhirkevich.cupertino.icons.outlined.Calendar
-import io.github.alexzhirkevich.cupertino.icons.outlined.Clock
-import io.github.alexzhirkevich.cupertino.icons.outlined.SliderHorizontal3
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tune
 import kotlinx.coroutines.delay
 import java.util.Calendar
 
@@ -109,9 +109,9 @@ fun TimetableApp(prefsStore: PrefsStore) {
 
     val tabs = remember {
         listOf(
-            GlassTabItem("today", "Today", CupertinoIcons.Outlined.Clock),
-            GlassTabItem("week", "Week", CupertinoIcons.Outlined.Calendar),
-            GlassTabItem("subjects", "Subjects", CupertinoIcons.Outlined.Book)
+            GlassTabItem("today", "Today", Icons.Rounded.Schedule),
+            GlassTabItem("week", "Week", Icons.Rounded.CalendarMonth),
+            GlassTabItem("subjects", "Subjects", Icons.Rounded.AutoStories)
         )
     }
 
@@ -175,7 +175,7 @@ fun TimetableApp(prefsStore: PrefsStore) {
 
                     LiquidGlassPill(onClick = { showSettings = true }) {
                         Icon(
-                            imageVector = CupertinoIcons.Outlined.SliderHorizontal3,
+                            imageVector = Icons.Rounded.Tune,
                             contentDescription = "Settings",
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
