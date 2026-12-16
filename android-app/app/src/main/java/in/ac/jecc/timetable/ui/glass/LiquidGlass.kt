@@ -339,14 +339,15 @@ fun AppleSwitch(
             .padding(2.dp),
         contentAlignment = Alignment.CenterStart
     ) {
-    Box(
-        modifier = Modifier
-            .offset(x = thumbOffset)
-            .size(26.dp)
-            .shadow(4.dp, CircleShape)
-            .clip(CircleShape)
-            .background(Color.White)
-    )
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset)
+                .size(26.dp)
+                .shadow(4.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Color.White)
+        )
+    }
 }
 
 /**
