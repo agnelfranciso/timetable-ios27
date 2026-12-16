@@ -181,10 +181,10 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                 if (widget.resolved.note.isNotEmpty)
                   GlassListTile(
                     leading: Icon(CupertinoIcons.tag, size: 20, color: secondaryText),
-                    title: Text('Session Type', style: TextStyle(color: primaryText)),
-                    trailing: Text(
+                    title: Text('Session Info', style: TextStyle(color: primaryText)),
+                    subtitle: Text(
                       widget.resolved.note,
-                      style: TextStyle(color: secondaryText),
+                      style: TextStyle(fontSize: 13, color: secondaryText),
                     ),
                   ),
               ],

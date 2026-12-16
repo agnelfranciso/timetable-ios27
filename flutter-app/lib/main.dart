@@ -46,23 +46,24 @@ class _TimetableAppState extends State<TimetableApp> {
     final scaffoldBg =
         _prefs.isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
 
-    return LiquidGlassWidgets.wrap(
-      child: CupertinoApp(
-        title: 'Timetable',
-        debugShowCheckedModeBanner: false,
-        theme: CupertinoThemeData(
-          brightness: brightness,
-          primaryColor: const Color(0xFF0A84FF),
-          scaffoldBackgroundColor: scaffoldBg,
-          textTheme: const CupertinoTextThemeData(
-            textStyle: TextStyle(fontFamily: 'SFPro'),
-          ),
+    return CupertinoApp(
+      title: 'Timetable',
+      debugShowCheckedModeBanner: false,
+      theme: CupertinoThemeData(
+        brightness: brightness,
+        primaryColor: const Color(0xFF0A84FF),
+        scaffoldBackgroundColor: scaffoldBg,
+        textTheme: const CupertinoTextThemeData(
+          textStyle: TextStyle(fontFamily: 'SFPro'),
         ),
-        home: MainShell(
-          prefs: _prefs,
-          store: widget.store,
-          onUpdatePrefs: _updatePrefs,
-        ),
+      ),
+      builder: (context, child) => LiquidGlassWidgets.wrap(
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: MainShell(
+        prefs: _prefs,
+        store: widget.store,
+        onUpdatePrefs: _updatePrefs,
       ),
     );
   }
