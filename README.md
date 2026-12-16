@@ -10,7 +10,7 @@ Designed for **Jyothi Engineering College (B.Tech CSE – Cyber Security)** and 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/Developer-agnel.is--a.dev-0A84FF)](https://agnel.is-a.dev)
 
-[**Download APK (`Timetable-iOS27.apk`)**](Timetable-iOS27.apk) · [**Developer Portfolio**](https://agnel.is-a.dev)
+[**Download Latest APK (`v2.2.0`)**](https://github.com/agnelfranciso/timetable-ios27/releases/latest) · [**Developer Portfolio**](https://agnel.is-a.dev)
 
 </div>
 
