@@ -79,13 +79,17 @@ object TimeEngine {
         return "%d:%02d".format(h12, m)
     }
 
-    fun formatCountdown(sec: Long): String {
-        if (sec <= 0) return "00:00:00"
+    fun formatCountdown(sec: Long, showSeconds: Boolean = true): String {
+        if (sec <= 0) return if (showSeconds) "00:00:00" else "00:00"
         val d = sec / 86400
         val h = (sec % 86400) / 3600
         val m = (sec % 3600) / 60
         val s = sec % 60
-        return if (d > 0) "%dd %02dh %02dm".format(d, h, m) else "%02d:%02d:%02d".format(h, m, s)
+        return when {
+            d > 0 -> "%dd %02dh %02dm".format(d, h, m)
+            showSeconds -> "%02d:%02d:%02d".format(h, m, s)
+            else -> "%02d:%02d".format(h, m)
+        }
     }
 
     fun secondsUntil(cal: Calendar, targetDay0to6: Int, hhmm: String): Long {
@@ -204,7 +208,7 @@ object TimeEngine {
         }
 
         // 2) Evening Bus Wait (4:00-4:15 PM) & Bus Ride Home (4:15-5:00 PM) on Mon, Tue, Thu, Fri
-        val isBusDay = d in listOf(1, 2, 4, 5)
+        val isBusDay = prefs.busMode && d in listOf(1, 2, 4, 5)
         if (isBusDay && m in 960 until 975) {
             val nd = if (d == 5) 1 else d + 1
             val elapsed = (m - 960) * 60 + sec
@@ -336,7 +340,7 @@ object TimeEngine {
         // 6) Morning Bus to College (8:00 - 8:40 AM)
         val todayList = TimetableData.schedule.getValue(d)
         val todayFirst = todayList.first()
-        if (m in 480 until 520) {
+        if (prefs.busMode && m in 480 until 520) {
             val elapsed = (m - 480) * 60 + sec
             val pct = (elapsed / 2400f).coerceIn(0f, 1f)
             val rem = ((2400 - elapsed) / 60.0).let { kotlin.math.ceil(it).toInt().coerceAtLeast(1) }

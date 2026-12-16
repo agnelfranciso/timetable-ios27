@@ -55,7 +55,12 @@ data class UserPrefs(
     val monLab: LabChoice = LabChoice.BOTH,
     val thuLab: LabChoice = LabChoice.BOTH,
     val is24Hour: Boolean = false,
-    val isDark: Boolean = false
+    val isDark: Boolean = false,
+    val showSeconds: Boolean = true,
+    val showAvatars: Boolean = true,
+    val compactRows: Boolean = false,
+    val busMode: Boolean = true,
+    val reduceMotion: Boolean = false
 )
 
 object TimetableData {
@@ -234,7 +239,12 @@ class PrefsStore(context: Context) {
         monLab = LabChoice.entries.firstOrNull { it.id == sp.getString("monLab", "both") } ?: LabChoice.BOTH,
         thuLab = LabChoice.entries.firstOrNull { it.id == sp.getString("thuLab", "both") } ?: LabChoice.BOTH,
         is24Hour = sp.getBoolean("is24Hour", false),
-        isDark = sp.getBoolean("isDark", false)
+        isDark = sp.getBoolean("isDark", false),
+        showSeconds = sp.getBoolean("showSeconds", true),
+        showAvatars = sp.getBoolean("showAvatars", true),
+        compactRows = sp.getBoolean("compactRows", false),
+        busMode = sp.getBoolean("busMode", true),
+        reduceMotion = sp.getBoolean("reduceMotion", false)
     )
 
     fun save(prefs: UserPrefs) {
@@ -244,7 +254,18 @@ class PrefsStore(context: Context) {
             .putString("thuLab", prefs.thuLab.id)
             .putBoolean("is24Hour", prefs.is24Hour)
             .putBoolean("isDark", prefs.isDark)
+            .putBoolean("showSeconds", prefs.showSeconds)
+            .putBoolean("showAvatars", prefs.showAvatars)
+            .putBoolean("compactRows", prefs.compactRows)
+            .putBoolean("busMode", prefs.busMode)
+            .putBoolean("reduceMotion", prefs.reduceMotion)
             .apply()
+    }
+
+    fun clearAllNotes() {
+        val e = sp.edit()
+        sp.all.keys.filter { it.startsWith("note_") }.forEach { e.remove(it) }
+        e.apply()
     }
 
     fun getNote(day: Int, start: String): String = sp.getString("note_${day}_$start", "") ?: ""

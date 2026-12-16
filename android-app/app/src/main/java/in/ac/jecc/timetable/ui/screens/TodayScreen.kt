@@ -1,7 +1,10 @@
 package `in`.ac.jecc.timetable.ui.screens
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,20 +24,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.LocalCafe
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -68,15 +71,15 @@ import `in`.ac.jecc.timetable.ui.theme.LocalApplePalette
 import java.util.Calendar
 
 fun slotIcon(slot: PeriodSlot, type: SlotType): ImageVector = when {
-    slot.ref == "LUNCH" -> Icons.Rounded.Restaurant
-    slot.ref == "BREAK" -> Icons.Rounded.LocalCafe
-    slot.ref == "PT" -> Icons.Rounded.FitnessCenter
-    type == SlotType.FREE -> Icons.Rounded.CheckCircle
-    type == SlotType.LAB -> Icons.Rounded.Terminal
-    slot.suffix == "(R)" -> Icons.Rounded.Lightbulb
-    slot.suffix == "(T)" -> Icons.Rounded.Edit
-    type == SlotType.ACTIVITY -> Icons.Rounded.AutoAwesome
-    else -> Icons.Rounded.AutoStories
+    slot.ref == "LUNCH" -> Icons.Outlined.Restaurant
+    slot.ref == "BREAK" -> Icons.Outlined.LocalCafe
+    slot.ref == "PT" -> Icons.Outlined.FitnessCenter
+    type == SlotType.FREE -> Icons.Outlined.CheckCircle
+    type == SlotType.LAB -> Icons.Outlined.Terminal
+    slot.suffix == "(R)" -> Icons.Outlined.Lightbulb
+    slot.suffix == "(T)" -> Icons.Outlined.Edit
+    type == SlotType.ACTIVITY -> Icons.Outlined.AutoAwesome
+    else -> Icons.Outlined.AutoStories
 }
 
 @Composable
@@ -101,6 +104,7 @@ fun TodayScreen(
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
+            .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow))
             .padding(horizontal = 18.dp)
             .padding(top = 4.dp, bottom = 182.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -126,7 +130,7 @@ fun TodayScreen(
             Text(text = status.greeting, style = AppleType.Subheadline.copy(color = pal.secondaryLabel))
         }
 
-        // 2. Screenshot-2 "Visited Places" Colorful Rounded-Square Apple Tiles
+        // 2. Calm Minimal Apple At-a-Glance Cards (restrained single-accent icons, zero rainbow clutter)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionChevronHeader("At a Glance", "Your day overview", onClick = onOpenWeek)
             Row(
@@ -135,33 +139,29 @@ fun TodayScreen(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                VibrantTile(
+                MinimalGlanceTile(
                     title = if (isLiveToday) "$remainingCount left" else "${classSlots.size} classes",
                     subtitle = TimetableData.dayNames[displayDay].take(3),
-                    icon = Icons.Rounded.Schedule,
-                    c1 = Color(0xFFFF9F0A),
-                    c2 = Color(0xFFFF6B00)
+                    icon = Icons.Outlined.Schedule,
+                    accent = pal.accentBlue
                 )
-                VibrantTile(
+                MinimalGlanceTile(
                     title = if (classSlots.isNotEmpty()) "${TimeEngine.formatTimeShort(classSlots.first().start, prefs.is24Hour)}–${TimeEngine.formatTimeShort(classSlots.last().end, prefs.is24Hour)}" else "Free",
                     subtitle = "Window",
-                    icon = Icons.Rounded.AutoStories,
-                    c1 = Color(0xFFBF5AF2),
-                    c2 = Color(0xFF7D3DF5)
+                    icon = Icons.Outlined.AutoStories,
+                    accent = pal.secondaryLabel
                 )
-                VibrantTile(
+                MinimalGlanceTile(
+                    title = TimeEngine.formatCountdown(status.countdownSec, prefs.showSeconds),
+                    subtitle = status.countdownTargetTag,
+                    icon = Icons.Outlined.School,
+                    accent = status.mood.accent
+                )
+                MinimalGlanceTile(
                     title = "24 cr",
                     subtitle = "Semester",
-                    icon = Icons.Rounded.Star,
-                    c1 = Color(0xFF34C759),
-                    c2 = Color(0xFF1E9E42)
-                )
-                VibrantTile(
-                    title = TimeEngine.formatCountdown(status.countdownSec),
-                    subtitle = status.countdownTargetTag,
-                    icon = Icons.Rounded.School,
-                    c1 = Color(0xFF32ADE6),
-                    c2 = Color(0xFF007AFF)
+                    icon = Icons.Outlined.Star,
+                    accent = pal.secondaryLabel
                 )
             }
         }
@@ -230,27 +230,25 @@ fun TodayScreen(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            // Centered Square Artwork Tile (Listen Now style)
+                            // Calm Minimal Artwork Tile (subtle frosted tint, less vibrant)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(104.dp)
+                                    .height(92.dp)
                                     .clip(RoundedCornerShape(16.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(res.subject.color.copy(alpha = 0.88f), res.subject.color.copy(alpha = 0.45f))
-                                        )
-                                    )
+                                    .background(res.subject.color.copy(alpha = 0.14f))
                                     .padding(12.dp)
                             ) {
                                 Icon(
                                     imageVector = slotIcon(sl, res.subject.type),
                                     contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(28.dp).align(Alignment.TopStart)
+                                    tint = res.subject.color,
+                                    modifier = Modifier.size(26.dp).align(Alignment.TopStart)
                                 )
-                                Box(modifier = Modifier.align(Alignment.BottomEnd)) {
-                                    FacultyAvatarStack(facultyNames = res.subject.facultyList, size = 28.dp, borderColor = Color.White)
+                                if (prefs.showAvatars) {
+                                    Box(modifier = Modifier.align(Alignment.BottomEnd)) {
+                                        FacultyAvatarStack(facultyNames = res.subject.facultyList, size = 28.dp, borderColor = cardBg)
+                                    }
                                 }
                             }
 
@@ -273,7 +271,7 @@ fun TodayScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = pal.label, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = pal.label, modifier = Modifier.size(16.dp))
                                 Box(modifier = Modifier.weight(1f).height(4.dp).clip(CircleShape).background(pal.separator)) {
                                     Box(modifier = Modifier.fillMaxWidth(0.35f).height(4.dp).clip(CircleShape).background(pal.label))
                                 }
@@ -332,7 +330,7 @@ fun TodayScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(if (!isBreak) Modifier.appleElasticTap { onOpenSlot(displayDay, sl) } else Modifier)
-                            .padding(vertical = if (isBreak) 6.dp else 10.dp),
+                            .padding(vertical = if (isBreak) 5.dp else if (prefs.compactRows) 6.dp else 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -397,8 +395,10 @@ fun TodayScreen(
                         }
 
                         if (!isBreak) {
-                            FacultyAvatarStack(facultyNames = res.subject.facultyList, size = 24.dp, borderColor = pal.surface)
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = pal.tertiaryLabel, modifier = Modifier.size(16.dp))
+                            if (prefs.showAvatars) {
+                                FacultyAvatarStack(facultyNames = res.subject.facultyList, size = 24.dp, borderColor = pal.surface)
+                            }
+                            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = pal.tertiaryLabel, modifier = Modifier.size(16.dp))
                         }
                     }
                     if (idx < slots.lastIndex) {
@@ -420,33 +420,33 @@ private fun SectionChevronHeader(
     Column(modifier = Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(title, style = AppleType.Title2.copy(color = pal.label))
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = pal.tertiaryLabel, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = pal.tertiaryLabel, modifier = Modifier.size(20.dp))
         }
         Text(subtitle, style = AppleType.Subheadline.copy(color = pal.secondaryLabel))
     }
 }
 
 @Composable
-private fun VibrantTile(
+private fun MinimalGlanceTile(
     title: String,
     subtitle: String,
     icon: ImageVector,
-    c1: Color,
-    c2: Color
+    accent: Color
 ) {
+    val pal = LocalApplePalette.current
     Column(
         modifier = Modifier
-            .width(114.dp)
-            .height(106.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(Brush.linearGradient(listOf(c1, c2)))
+            .width(122.dp)
+            .height(98.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(pal.surface)
             .padding(12.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
         Column {
-            Text(title, style = AppleType.Headline.copy(color = Color.White, fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, style = AppleType.Caption.copy(color = Color.White.copy(alpha = 0.85f)), maxLines = 1)
+            Text(title, style = AppleType.Headline.copy(color = pal.label, fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = AppleType.Caption.copy(color = pal.tertiaryLabel), maxLines = 1)
         }
     }
 }

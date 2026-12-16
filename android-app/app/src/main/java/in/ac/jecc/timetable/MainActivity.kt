@@ -24,10 +24,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +59,9 @@ import `in`.ac.jecc.timetable.ui.glass.ClearGlassMiniBar
 import `in`.ac.jecc.timetable.ui.glass.ClearGlassPill
 import `in`.ac.jecc.timetable.ui.glass.ClearLiquidGlassDock
 import `in`.ac.jecc.timetable.ui.glass.GlassTabItem
+import `in`.ac.jecc.timetable.ui.screens.SettingsScreen
 import `in`.ac.jecc.timetable.ui.screens.SettingsSheet
+import `in`.ac.jecc.timetable.ui.screens.SimPreset
 import `in`.ac.jecc.timetable.ui.screens.SlotDetailSheet
 import `in`.ac.jecc.timetable.ui.screens.SubjectsScreen
 import `in`.ac.jecc.timetable.ui.screens.TodayScreen
@@ -101,10 +106,20 @@ fun TimetableApp(
     var inspectedSlot by remember { mutableStateOf<Pair<Int, PeriodSlot>?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var noteTick by remember { mutableIntStateOf(0) }
+    var simPreset by remember { mutableStateOf<SimPreset?>(null) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(simPreset) {
         while (true) {
-            now = Calendar.getInstance()
+            val cal = Calendar.getInstance()
+            simPreset?.let { p ->
+                p.day0to6?.let { targetDay ->
+                    val targetDow = targetDay + 1
+                    cal.add(Calendar.DAY_OF_YEAR, targetDow - cal.get(Calendar.DAY_OF_WEEK))
+                    cal.set(Calendar.HOUR_OF_DAY, p.hour)
+                    cal.set(Calendar.MINUTE, p.min)
+                }
+            }
+            now = cal
             delay(1000L)
         }
     }
@@ -114,16 +129,17 @@ fun TimetableApp(
     }
 
     val topTint by animateColorAsState(
-        targetValue = status.mood.accent.copy(alpha = if (pal.isDark) 0.22f else 0.16f),
-        animationSpec = tween(1200),
+        targetValue = status.mood.accent.copy(alpha = if (pal.isDark) 0.14f else 0.08f),
+        animationSpec = tween(if (prefs.reduceMotion) 0 else 1000),
         label = "topTint"
     )
 
     val tabs = remember {
         listOf(
-            GlassTabItem("today", "Today", Icons.Rounded.Schedule),
-            GlassTabItem("week", "Week", Icons.Rounded.CalendarMonth),
-            GlassTabItem("subjects", "Subjects", Icons.Rounded.AutoStories)
+            GlassTabItem("today", "Today", Icons.Outlined.Schedule),
+            GlassTabItem("week", "Week", Icons.Outlined.CalendarMonth),
+            GlassTabItem("subjects", "Subjects", Icons.Outlined.AutoStories),
+            GlassTabItem("settings", "Settings", Icons.Outlined.Settings)
         )
     }
 
@@ -162,10 +178,10 @@ fun TimetableApp(
                     )
                     val dayShort = TimetableData.dayNames[now.get(Calendar.DAY_OF_WEEK) - 1].take(3)
                     val hhmm = "%02d:%02d".format(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
-                    ClearGlassPill(backdrop = null) {
-                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(status.mood.accent))
+                    ClearGlassPill(backdrop = null, onClick = { currentTab = "settings" }) {
+                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(if (simPreset != null) Color(0xFFFF9500) else status.mood.accent))
                         Text(
-                            text = "$dayShort ${TimeEngine.formatTime(hhmm, prefs.is24Hour)}",
+                            text = if (simPreset != null) "DEMO · ${simPreset!!.label}" else "$dayShort ${TimeEngine.formatTime(hhmm, prefs.is24Hour)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = pal.label
@@ -176,7 +192,11 @@ fun TimetableApp(
                 Box(modifier = Modifier.weight(1f)) {
                     AnimatedContent(
                         targetState = currentTab,
-                        transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) },
+                        transitionSpec = {
+                            if (prefs.reduceMotion) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                            else (fadeIn(tween(240)) + slideInVertically(tween(260)) { it / 24 }) togetherWith
+                                (fadeOut(tween(160)) + slideOutVertically(tween(160)) { -it / 30 })
+                        },
                         label = "tabContent"
                     ) { tab ->
                         when (tab) {
@@ -197,7 +217,19 @@ fun TimetableApp(
                             )
                             "subjects" -> SubjectsScreen(
                                 prefs = prefs,
-                                onOpenSettings = { showSettings = true }
+                                onOpenSettings = { currentTab = "settings" }
+                            )
+                            "settings" -> SettingsScreen(
+                                prefs = prefs,
+                                prefsStore = prefsStore,
+                                simPresetLabel = simPreset?.label,
+                                onUpdatePrefs = onUpdatePrefs,
+                                onSelectSim = { p ->
+                                    simPreset = if (p.day0to6 == null) null else p
+                                    selectedDay = null
+                                    currentTab = "today"
+                                },
+                                onNotesCleared = { noteTick++ }
                             )
                         }
                     }
@@ -225,7 +257,7 @@ fun TimetableApp(
                 miniTarget != null -> "${TimetableData.dayNames[miniTarget.first].take(3)} · ${TimeEngine.formatTime(miniTarget.second.start, prefs.is24Hour)}"
                 else -> status.badge
             }
-            val miniBadge = if (status.liveSlot != null) status.badge else TimeEngine.formatCountdown(status.countdownSec)
+            val miniBadge = if (status.liveSlot != null) status.badge else TimeEngine.formatCountdown(status.countdownSec, prefs.showSeconds)
 
             ClearGlassMiniBar(
                 backdrop = backdrop,
