@@ -245,19 +245,13 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
               width: double.infinity,
               child: GlassButton(
                 onTap: _saveNote,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      _saved
-                          ? CupertinoIcons.checkmark_circle_fill
-                          : CupertinoIcons.doc_text,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(_saved ? 'Saved' : 'Save Note'),
-                  ],
+                icon: Icon(
+                  _saved
+                      ? CupertinoIcons.checkmark_circle_fill
+                      : CupertinoIcons.doc_text,
+                  size: 18,
                 ),
+                label: _saved ? 'Saved' : 'Save Note',
               ),
             ),
           ],
