@@ -45,8 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import `in`.ac.jecc.timetable.logic.TimeEngine
 import `in`.ac.jecc.timetable.model.PeriodSlot
 import `in`.ac.jecc.timetable.model.PrefsStore
@@ -128,14 +128,14 @@ fun TimetableApp(
     }
 
     // Haze live backdrop blur capturer for Clear Liquid Glass
-    val backdrop = rememberHazeState()
+    val backdrop = remember { HazeState() }
 
     Box(modifier = Modifier.fillMaxSize().background(pal.bg)) {
         // 1. Captured Content Layer (blurred & refracted behind floating Clear Liquid Glass controls!)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(state = backdrop)
+                .haze(state = backdrop)
                 .background(pal.bg)
         ) {
             // Soft sky / mood wash at the top (matching Apple Visited Places & Listen Now)

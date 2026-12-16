@@ -113,7 +113,7 @@ object TimetableData {
         "DBMSLAB" to SubjectInfo(
             "DBMSLAB", "C208", "25CSLA08", "DBMS Lab", "DBMS Lab", 2,
             SlotType.LAB, "Ms. Geetha P V / Mr. Joyel P R",
-            listOf("Ms. Geetha P V", "Mr. Joyel P R"), AppleColors.Mint
+            listOf("Ms. Geetha P V", "Mr. Joyel P R"), AppleColors.Teal
         ),
         "COMBOLAB" to SubjectInfo(
             "COMBOLAB", "C207 / C208", "25CSLA07 / 25CSLA08", "OS Lab / DBMS Lab", "OS / DBMS Lab", 2,

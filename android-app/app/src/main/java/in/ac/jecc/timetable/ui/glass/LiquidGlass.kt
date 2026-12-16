@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeChild
 import `in`.ac.jecc.timetable.ui.theme.AppleColors
 import `in`.ac.jecc.timetable.ui.theme.LocalApplePalette
 import `in`.ac.jecc.timetable.ui.theme.SFPro
@@ -79,7 +79,7 @@ fun Modifier.appleClearGlass(
         this
             .shadow(14.dp, shape, ambientColor = Color(0x28000000), spotColor = Color(0x28000000))
             .clip(shape)
-            .hazeEffect(
+            .hazeChild(
                 state = backdrop,
                 style = HazeStyle(
                     backgroundColor = if (pal.isDark) Color(0xFF141418) else Color(0xFFF6F7FB),
