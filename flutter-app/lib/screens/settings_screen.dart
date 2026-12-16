@@ -220,21 +220,22 @@ class SettingsScreen extends StatelessWidget {
                       onSyncNow: onSyncNow,
                     ),
                   ),
-                  GlassListTile(
-                    leading: Icon(CupertinoIcons.clock_fill,
-                        size: 18, color: secondaryText),
-                    title: Text('Time Scenario Tester',
-                        style: TextStyle(color: primaryText)),
-                    subtitle: Text(
-                      simulatedTime == null
-                          ? 'Live system time'
-                          : 'Simulated time active',
-                      style: TextStyle(fontSize: 12, color: secondaryText),
+                  if (prefs.testerMode)
+                    GlassListTile(
+                      leading: Icon(CupertinoIcons.clock_fill,
+                          size: 18, color: secondaryText),
+                      title: Text('Time Scenario Tester',
+                          style: TextStyle(color: primaryText)),
+                      subtitle: Text(
+                        simulatedTime == null
+                            ? 'Live system time'
+                            : 'Simulated time active',
+                        style: TextStyle(fontSize: 12, color: secondaryText),
+                      ),
+                      trailing: Icon(CupertinoIcons.chevron_right,
+                          size: 15, color: secondaryText),
+                      onTap: () => _openTimeTesterSheet(context),
                     ),
-                    trailing: Icon(CupertinoIcons.chevron_right,
-                        size: 15, color: secondaryText),
-                    onTap: () => _openTimeTesterSheet(context),
-                  ),
                   GlassListTile(
                     leading: const Icon(
                       CupertinoIcons.trash_fill,
@@ -268,7 +269,10 @@ class SettingsScreen extends StatelessWidget {
                         size: 15, color: secondaryText),
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
-                        builder: (_) => const AboutAppScreen(),
+                        builder: (_) => AboutAppScreen(
+                          prefs: prefs,
+                          onUpdatePrefs: onUpdatePrefs,
+                        ),
                       ),
                     ),
                   ),

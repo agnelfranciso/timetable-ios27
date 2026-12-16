@@ -149,6 +149,10 @@ class UserPrefs {
   final int notifyMinutesBefore;
   final bool notifyBreaks;
 
+  // Onboarding & Tester Mode
+  final bool onboardingDone;
+  final bool testerMode;
+
   const UserPrefs({
     this.pe = PeElective.unspecified,
     this.monLab = LabChoice.both,
@@ -171,6 +175,8 @@ class UserPrefs {
     this.notifyEnabled = false,
     this.notifyMinutesBefore = 10,
     this.notifyBreaks = false,
+    this.onboardingDone = false,
+    this.testerMode = false,
   });
 
   bool get is24Hour => switch (clockMode) {
@@ -201,6 +207,8 @@ class UserPrefs {
     bool? notifyEnabled,
     int? notifyMinutesBefore,
     bool? notifyBreaks,
+    bool? onboardingDone,
+    bool? testerMode,
   }) =>
       UserPrefs(
         pe: pe ?? this.pe,
@@ -224,6 +232,8 @@ class UserPrefs {
         notifyEnabled: notifyEnabled ?? this.notifyEnabled,
         notifyMinutesBefore: notifyMinutesBefore ?? this.notifyMinutesBefore,
         notifyBreaks: notifyBreaks ?? this.notifyBreaks,
+        onboardingDone: onboardingDone ?? this.onboardingDone,
+        testerMode: testerMode ?? this.testerMode,
       );
 }
 
@@ -673,6 +683,8 @@ class PrefsStore {
       notifyEnabled: _sp.getBool('notify_enabled') ?? false,
       notifyMinutesBefore: _sp.getInt('notify_mins') ?? 10,
       notifyBreaks: _sp.getBool('notify_breaks') ?? false,
+      onboardingDone: _sp.getBool('onboarding_done') ?? false,
+      testerMode: _sp.getBool('tester_mode') ?? false,
     );
   }
 
@@ -697,6 +709,8 @@ class PrefsStore {
     await _sp.setBool('notify_enabled', p.notifyEnabled);
     await _sp.setInt('notify_mins', p.notifyMinutesBefore);
     await _sp.setBool('notify_breaks', p.notifyBreaks);
+    await _sp.setBool('onboarding_done', p.onboardingDone);
+    await _sp.setBool('tester_mode', p.testerMode);
   }
 
   String getNote(int day, String start) =>

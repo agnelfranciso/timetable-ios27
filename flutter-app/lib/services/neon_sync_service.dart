@@ -77,9 +77,10 @@ class NeonSyncService {
   static const String _endpoint =
       'https://ep-round-butterfly-bezvumvp-pooler.c-9.us-east-2.aws.neon.tech/sql';
   static const String _connString =
-      'postgresql://student_reader:jec_s4_cs_readonly_2026@ep-round-butterfly-bezvumvp-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require';
+      String.fromEnvironment('NEON_CONN', defaultValue: '');
 
   Future<List<Map<String, dynamic>>> _query(String sql) async {
+    if (_connString.isEmpty) return const [];
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 8);
     try {

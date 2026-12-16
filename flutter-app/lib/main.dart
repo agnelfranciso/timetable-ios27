@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'logic/time_engine.dart';
 import 'models/timetable_data.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/subjects_screen.dart';
 import 'screens/today_screen.dart';
@@ -68,11 +69,16 @@ class _TimetableAppState extends State<TimetableApp> {
       builder: (context, child) => LiquidGlassWidgets.wrap(
         child: child ?? const SizedBox.shrink(),
       ),
-      home: MainShell(
-        prefs: _prefs,
-        store: widget.store,
-        onUpdatePrefs: _updatePrefs,
-      ),
+      home: _prefs.onboardingDone
+          ? MainShell(
+              prefs: _prefs,
+              store: widget.store,
+              onUpdatePrefs: _updatePrefs,
+            )
+          : OnboardingScreen(
+              prefs: _prefs,
+              onComplete: _updatePrefs,
+            ),
     );
   }
 }
