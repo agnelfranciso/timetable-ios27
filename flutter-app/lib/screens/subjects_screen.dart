@@ -162,13 +162,19 @@ class SubjectsScreen extends StatelessWidget {
   ) {
     final subj = TimetableData.subjects[key]!;
     return GlassListTile(
-      leading: prefs.showAvatars && subj.facultyList.isNotEmpty
-          ? FacultyAvatarStack(
-              facultyNames: subj.facultyList,
-              size: 32,
-              borderColor: cardBg,
-            )
-          : const Icon(CupertinoIcons.book, size: 20),
+      leading: SizedBox(
+        width: 56,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: prefs.showAvatars && subj.facultyList.isNotEmpty
+              ? FacultyAvatarStack(
+                  facultyNames: subj.facultyList,
+                  size: 32,
+                  borderColor: cardBg,
+                )
+              : Icon(CupertinoIcons.book, size: 20, color: secondaryText),
+        ),
+      ),
       title: Text(
         subj.name,
         style: TextStyle(

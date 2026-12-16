@@ -281,13 +281,16 @@ class TodayScreen extends StatelessWidget {
               // Up Next card (respects bus-home rule: hidden while on bus home)
               if (!status.hideNextDetails && status.nextSlot != null) ...[
                 const SizedBox(height: 22),
-                Text(
-                  status.countdownLabel.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                    color: secondaryText,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    status.countdownLabel.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.6,
+                      color: secondaryText,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -385,23 +388,26 @@ class TodayScreen extends StatelessWidget {
 
               // Day Tracklist
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    status.scheduleHeading.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
-                      color: secondaryText,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      status.scheduleHeading.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.6,
+                        color: secondaryText,
+                      ),
                     ),
-                  ),
-                  Text(
-                    status.scheduleMeta,
-                    style: TextStyle(fontSize: 12, color: secondaryText),
-                  ),
-                ],
+                    Text(
+                      status.scheduleMeta,
+                      style: TextStyle(fontSize: 12, color: secondaryText),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
               GlassGroupedSection(
@@ -460,13 +466,18 @@ class TodayScreen extends StatelessWidget {
         store: store,
         onNoteChanged: onNoteChanged,
       ),
-      leading: isCurrent
-          ? Icon(
-              CupertinoIcons.play_fill,
-              size: 18,
-              color: status.mood.accent,
-            )
-          : Icon(leadingIcon, size: 18, color: secondaryText),
+      leading: SizedBox(
+        width: 24,
+        child: Center(
+          child: isCurrent
+              ? Icon(
+                  CupertinoIcons.play_fill,
+                  size: 18,
+                  color: status.mood.accent,
+                )
+              : Icon(leadingIcon, size: 18, color: secondaryText),
+        ),
+      ),
       title: Row(
         children: [
           Flexible(
@@ -494,17 +505,23 @@ class TodayScreen extends StatelessWidget {
         '${resolved.note.isNotEmpty ? ' · ${resolved.note}' : ''}',
         style: TextStyle(fontSize: 12, color: secondaryText),
       ),
-      trailing: prefs.showAvatars && resolved.subject.facultyList.isNotEmpty
-          ? FacultyAvatarStack(
-              facultyNames: resolved.subject.facultyList,
-              size: 24,
-              borderColor: cardBg,
-            )
-          : Icon(
-              CupertinoIcons.chevron_right,
-              size: 14,
-              color: secondaryText.withValues(alpha: 0.6),
-            ),
+      trailing: SizedBox(
+        width: 66,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: prefs.showAvatars && resolved.subject.facultyList.isNotEmpty
+              ? FacultyAvatarStack(
+                  facultyNames: resolved.subject.facultyList,
+                  size: 24,
+                  borderColor: cardBg,
+                )
+              : Icon(
+                  CupertinoIcons.chevron_right,
+                  size: 14,
+                  color: secondaryText.withValues(alpha: 0.6),
+                ),
+        ),
+      ),
     );
   }
 }
