@@ -125,7 +125,11 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               _sectionHeader('PE-1 ELECTIVE', secondaryText),
               GlassSegmentedControl(
-                segments: const ['Not Set', 'Blockchain', 'AI & ML'],
+                segments: const [
+                  GlassSegment(label: 'Not Set'),
+                  GlassSegment(label: 'Blockchain'),
+                  GlassSegment(label: 'AI & ML'),
+                ],
                 selectedIndex: prefs.pe.index,
                 onSegmentSelected: (idx) => onUpdatePrefs(
                   prefs.copyWith(pe: PeElective.values[idx]),
@@ -135,7 +139,11 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               _sectionHeader('MONDAY LAB BATCH', secondaryText),
               GlassSegmentedControl(
-                segments: const ['Both', 'OS Lab', 'DBMS Lab'],
+                segments: const [
+                  GlassSegment(label: 'Both'),
+                  GlassSegment(label: 'OS Lab'),
+                  GlassSegment(label: 'DBMS Lab'),
+                ],
                 selectedIndex: prefs.monLab.index,
                 onSegmentSelected: (idx) => onUpdatePrefs(
                   prefs.copyWith(monLab: LabChoice.values[idx]),
@@ -145,7 +153,11 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               _sectionHeader('THURSDAY LAB BATCH', secondaryText),
               GlassSegmentedControl(
-                segments: const ['Both', 'OS Lab', 'DBMS Lab'],
+                segments: const [
+                  GlassSegment(label: 'Both'),
+                  GlassSegment(label: 'OS Lab'),
+                  GlassSegment(label: 'DBMS Lab'),
+                ],
                 selectedIndex: prefs.thuLab.index,
                 onSegmentSelected: (idx) => onUpdatePrefs(
                   prefs.copyWith(thuLab: LabChoice.values[idx]),
@@ -236,7 +248,7 @@ class SettingsScreen extends StatelessWidget {
       title: 'Clear All Notes?',
       message: 'This removes every saved note across all weekday slots.',
       actions: [
-        GlassDialogAction(
+        GlassConfirmationDialogAction(
           label: 'Clear Notes',
           isDestructive: true,
           onPressed: onClearNotes,

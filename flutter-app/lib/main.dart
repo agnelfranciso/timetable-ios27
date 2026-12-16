@@ -47,7 +47,6 @@ class _TimetableAppState extends State<TimetableApp> {
         _prefs.isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
 
     return LiquidGlassWidgets.wrap(
-      style: GlassStyle.ios27,
       child: CupertinoApp(
         title: 'Timetable',
         debugShowCheckedModeBanner: false,
@@ -139,24 +138,24 @@ class _MainShellState extends State<MainShell> {
         selectedIndex: _tabIndex,
         onTabSelected: (idx) => setState(() => _tabIndex = idx),
         tabs: const [
-          GlassTabItem(
-            icon: CupertinoIcons.clock,
-            activeIcon: CupertinoIcons.clock_fill,
+          GlassTab(
+            icon: Icon(CupertinoIcons.clock),
+            activeIcon: Icon(CupertinoIcons.clock_fill),
             label: 'Today',
           ),
-          GlassTabItem(
-            icon: CupertinoIcons.calendar,
-            activeIcon: CupertinoIcons.calendar_today,
+          GlassTab(
+            icon: Icon(CupertinoIcons.calendar),
+            activeIcon: Icon(CupertinoIcons.calendar_today),
             label: 'Week',
           ),
-          GlassTabItem(
-            icon: CupertinoIcons.book,
-            activeIcon: CupertinoIcons.book_fill,
+          GlassTab(
+            icon: Icon(CupertinoIcons.book),
+            activeIcon: Icon(CupertinoIcons.book_fill),
             label: 'Subjects',
           ),
-          GlassTabItem(
-            icon: CupertinoIcons.gear,
-            activeIcon: CupertinoIcons.gear_solid,
+          GlassTab(
+            icon: Icon(CupertinoIcons.gear),
+            activeIcon: Icon(CupertinoIcons.gear_solid),
             label: 'Settings',
           ),
         ],

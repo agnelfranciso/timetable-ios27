@@ -19,8 +19,7 @@ Future<void> showSlotDetailSheet({
   return GlassModalSheet.show(
     context: context,
     surfaceStyle: GlassSurfaceStyle.solid,
-    initialDetent: GlassSheetDetent.half,
-    detents: const [GlassSheetDetent.half, GlassSheetDetent.full],
+    initialState: GlassSheetState.half,
     builder: (sheetCtx) {
       return _SlotDetailBody(
         dayIndex: dayIndex,
@@ -132,7 +131,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        widget.resolved.title,
+                        widget.resolved.displayName,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w700,
@@ -161,36 +160,36 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
                     style: TextStyle(color: secondaryText),
                   ),
                 ),
-                if (widget.resolved.code.isNotEmpty)
+                if (widget.resolved.subject.code.isNotEmpty)
                   GlassListTile(
                     leading: const Icon(CupertinoIcons.number, size: 20),
                     title: const Text('Course Code'),
                     trailing: Text(
-                      '${widget.resolved.nba} · ${widget.resolved.code}',
+                      '${widget.resolved.subject.nba} · ${widget.resolved.subject.code}',
                       style: TextStyle(color: secondaryText),
                     ),
                   ),
-                if (widget.resolved.credits > 0)
+                if (widget.resolved.subject.credits > 0)
                   GlassListTile(
                     leading: const Icon(CupertinoIcons.star, size: 20),
                     title: const Text('Credits'),
                     trailing: Text(
-                      '${widget.resolved.credits}',
+                      '${widget.resolved.subject.credits}',
                       style: TextStyle(color: secondaryText),
                     ),
                   ),
-                if (widget.resolved.tag != null)
+                if (widget.resolved.note.isNotEmpty)
                   GlassListTile(
                     leading: const Icon(CupertinoIcons.tag, size: 20),
                     title: const Text('Session Type'),
                     trailing: Text(
-                      widget.resolved.tag!,
+                      widget.resolved.note,
                       style: TextStyle(color: secondaryText),
                     ),
                   ),
               ],
             ),
-            if (widget.resolved.faculty.isNotEmpty) ...[
+            if (widget.resolved.subject.facultyList.isNotEmpty) ...[
               const SizedBox(height: 18),
               Text(
                 'FACULTY',
@@ -205,7 +204,7 @@ class _SlotDetailBodyState extends State<_SlotDetailBody> {
               GlassGroupedSection(
                 surfaceStyle: GlassSurfaceStyle.solid,
                 children: [
-                  for (final name in widget.resolved.faculty)
+                  for (final name in widget.resolved.subject.facultyList)
                     GlassListTile(
                       leading: FacultyAvatarStack(
                         facultyNames: [name],

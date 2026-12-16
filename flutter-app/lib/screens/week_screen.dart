@@ -53,7 +53,11 @@ class _WeekScreenState extends State<WeekScreen> {
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               GlassSegmentedControl(
-                segments: const ['All', 'Mon – Thu', 'Friday'],
+                segments: const [
+                  GlassSegment(label: 'All'),
+                  GlassSegment(label: 'Mon – Thu'),
+                  GlassSegment(label: 'Friday'),
+                ],
                 selectedIndex: _filter,
                 onSegmentSelected: (idx) => setState(() => _filter = idx),
               ),
@@ -209,8 +213,8 @@ class _MiniSlotRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolved = TimetableData.resolve(slot, prefs);
-    final isBreak =
-        slot.type == SlotType.brk || slot.type == SlotType.lunch;
+    final isBreak = resolved.subject.type == SlotType.brk ||
+        resolved.subject.type == SlotType.lunch;
     final hasNote = store.getNote(dayIndex, slot.start).isNotEmpty;
     final timeStr = TimeEngine.formatTimeShort(slot.start, prefs.is24Hour);
 
@@ -236,7 +240,7 @@ class _MiniSlotRow extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                resolved.shortTitle,
+                resolved.displayShort,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

@@ -37,8 +37,14 @@ class TodayScreen extends StatelessWidget {
     final chipBg =
         isDark ? const Color(0xFF232326) : const Color(0xFFEEEEF2);
 
-    final targetSlots = TimetableData.schedule[status.targetDayIndex] ?? [];
+    final targetSlots = TimetableData.schedule[status.defaultDay] ?? [];
     final classCount = targetSlots.where(TimetableData.isClassSlot).length;
+    final liveResolved = status.liveSlot != null
+        ? TimetableData.resolve(status.liveSlot!, prefs)
+        : null;
+    final nextResolved = status.nextSlot != null
+        ? TimetableData.resolve(status.nextSlot!.$2, prefs)
+        : null;
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
@@ -127,7 +133,7 @@ class TodayScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          status.badgeText,
+                          status.badge,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -136,10 +142,10 @@ class TodayScreen extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        if (status.countdownSeconds != null)
+                        if (status.countdownSec > 0)
                           Text(
                             TimeEngine.formatCountdown(
-                              status.countdownSeconds!,
+                              status.countdownSec,
                               showSeconds: prefs.showSeconds,
                             ),
                             style: TextStyle(
@@ -155,7 +161,7 @@ class TodayScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      status.heroTitle,
+                      status.title,
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
@@ -166,7 +172,7 @@ class TodayScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      status.heroSubtitle,
+                      status.subtitle,
                       style: TextStyle(
                         fontSize: 15,
                         height: 1.35,
@@ -182,7 +188,8 @@ class TodayScreen extends StatelessWidget {
                           color: chipBg,
                           child: FractionallySizedBox(
                             alignment: Alignment.centerLeft,
-                            widthFactor: status.progress!.clamp(0.0, 1.0),
+                            widthFactor:
+                                status.progress!.pct.clamp(0.0, 1.0),
                             child: Container(color: status.mood.accent),
                           ),
                         ),
@@ -192,29 +199,22 @@ class TodayScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            TimeEngine.formatTime(
-                              status.currentSlot!.start,
-                              prefs.is24Hour,
-                            ),
+                            status.progress!.start,
                             style: TextStyle(
                               fontSize: 12,
                               color: secondaryText,
                             ),
                           ),
-                          if (status.remainingMinutes != null)
-                            Text(
-                              '${status.remainingMinutes} min left',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: primaryText,
-                              ),
-                            ),
                           Text(
-                            TimeEngine.formatTime(
-                              status.currentSlot!.end,
-                              prefs.is24Hour,
+                            status.progress!.mid,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: primaryText,
                             ),
+                          ),
+                          Text(
+                            status.progress!.end,
                             style: TextStyle(
                               fontSize: 12,
                               color: secondaryText,
@@ -224,20 +224,20 @@ class TodayScreen extends StatelessWidget {
                       ),
                     ],
                     if (prefs.showAvatars &&
-                        status.currentResolved != null &&
-                        status.currentResolved!.faculty.isNotEmpty) ...[
+                        liveResolved != null &&
+                        liveResolved.subject.facultyList.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Row(
                         children: [
                           FacultyAvatarStack(
-                            facultyNames: status.currentResolved!.faculty,
+                            facultyNames: liveResolved.subject.facultyList,
                             size: 30,
                             borderColor: cardBg,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              status.currentResolved!.faculty.join(' · '),
+                              liveResolved.subject.facultyList.join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -255,7 +255,7 @@ class TodayScreen extends StatelessWidget {
                       runSpacing: 8,
                       children: [
                         _MetaPill(
-                          label: status.targetLabel,
+                          label: TimetableData.dayNames[status.defaultDay],
                           bg: chipBg,
                           fg: primaryText,
                         ),
@@ -264,9 +264,10 @@ class TodayScreen extends StatelessWidget {
                           bg: chipBg,
                           fg: secondaryText,
                         ),
-                        if (status.currentResolved?.code.isNotEmpty == true)
+                        if (liveResolved != null &&
+                            liveResolved.subject.code.isNotEmpty)
                           _MetaPill(
-                            label: status.currentResolved!.code,
+                            label: liveResolved.subject.code,
                             bg: chipBg,
                             fg: secondaryText,
                           ),
@@ -277,10 +278,10 @@ class TodayScreen extends StatelessWidget {
               ),
 
               // Up Next card (respects bus-home rule: hidden while on bus home)
-              if (status.showNextCard && status.nextSlot != null) ...[
+              if (!status.hideNextDetails && status.nextSlot != null) ...[
                 const SizedBox(height: 22),
                 Text(
-                  status.nextCardHeader,
+                  status.countdownLabel.toUpperCase(),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -292,8 +293,8 @@ class TodayScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: () => showSlotDetailSheet(
                     context: context,
-                    dayIndex: status.targetDayIndex,
-                    slot: status.nextSlot!,
+                    dayIndex: status.nextSlot!.$1,
+                    slot: status.nextSlot!.$2,
                     prefs: prefs,
                     store: store,
                     onNoteChanged: onNoteChanged,
@@ -313,10 +314,10 @@ class TodayScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         if (prefs.showAvatars &&
-                            status.nextResolved != null &&
-                            status.nextResolved!.faculty.isNotEmpty) ...[
+                            nextResolved != null &&
+                            nextResolved.subject.facultyList.isNotEmpty) ...[
                           FacultyAvatarStack(
-                            facultyNames: status.nextResolved!.faculty,
+                            facultyNames: nextResolved.subject.facultyList,
                             size: 36,
                             borderColor: cardBg,
                           ),
@@ -342,8 +343,7 @@ class TodayScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                status.nextResolved?.title ??
-                                    status.nextSlot!.short,
+                                status.nextCardTitle,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -352,8 +352,7 @@ class TodayScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${TimeEngine.formatTime(status.nextSlot!.start, prefs.is24Hour)} – ${TimeEngine.formatTime(status.nextSlot!.end, prefs.is24Hour)}'
-                                '${status.nextResolved?.code.isNotEmpty == true ? ' · ${status.nextResolved!.code}' : ''}',
+                                '${status.nextCardTime} · ${status.nextCardSub}',
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: secondaryText,
@@ -379,7 +378,7 @@ class TodayScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${status.targetLabel.toUpperCase()} SCHEDULE',
+                    status.scheduleHeading.toUpperCase(),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -388,7 +387,7 @@ class TodayScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Tap any slot for notes',
+                    status.scheduleMeta,
                     style: TextStyle(fontSize: 12, color: secondaryText),
                   ),
                 ],
@@ -424,41 +423,27 @@ class TodayScreen extends StatelessWidget {
     Color cardBg,
   ) {
     final resolved = TimetableData.resolve(slot, prefs);
-    final isCurrent = status.currentSlot?.start == slot.start &&
-        status.targetDayIndex == now.weekday;
-    final hasNote = store.getNote(status.targetDayIndex, slot.start).isNotEmpty;
+    final isCurrent = status.liveSlot?.start == slot.start &&
+        status.defaultDay == now.weekday;
+    final hasNote = store.getNote(status.defaultDay, slot.start).isNotEmpty;
     final startStr = TimeEngine.formatTimeShort(slot.start, prefs.is24Hour);
     final endStr = TimeEngine.formatTimeShort(slot.end, prefs.is24Hour);
 
-    final IconData leadingIcon;
-    switch (slot.type) {
-      case SlotType.lab:
-        leadingIcon = CupertinoIcons.lab_flask;
-        break;
-      case SlotType.brk:
-        leadingIcon = CupertinoIcons.pause_circle;
-        break;
-      case SlotType.lunch:
-        leadingIcon = CupertinoIcons.tray_full;
-        break;
-      case SlotType.activity:
-        leadingIcon = slot.short == 'PT'
-            ? CupertinoIcons.sportscourt
-            : CupertinoIcons.sparkles;
-        break;
-      case SlotType.free:
-        leadingIcon = CupertinoIcons.moon_stars;
-        break;
-      case SlotType.theory:
-        leadingIcon = CupertinoIcons.book;
-        break;
-    }
+    final IconData leadingIcon = switch (resolved.subject.type) {
+      SlotType.lab => CupertinoIcons.lab_flask,
+      SlotType.brk => CupertinoIcons.pause_circle,
+      SlotType.lunch => CupertinoIcons.tray_full,
+      SlotType.activity => slot.ref == 'PT'
+          ? CupertinoIcons.sportscourt
+          : CupertinoIcons.sparkles,
+      SlotType.free => CupertinoIcons.moon_stars,
+      SlotType.theory => CupertinoIcons.book,
+    };
 
     return GlassListTile(
-      dense: prefs.compactRows,
       onTap: () => showSlotDetailSheet(
         context: context,
-        dayIndex: status.targetDayIndex,
+        dayIndex: status.defaultDay,
         slot: slot,
         prefs: prefs,
         store: store,
@@ -475,7 +460,7 @@ class TodayScreen extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              resolved.shortTitle,
+              resolved.displayShort,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
@@ -495,12 +480,12 @@ class TodayScreen extends StatelessWidget {
       ),
       subtitle: Text(
         '$startStr – $endStr'
-        '${resolved.tag != null ? ' · ${resolved.tag}' : ''}',
+        '${resolved.note.isNotEmpty ? ' · ${resolved.note}' : ''}',
         style: TextStyle(fontSize: 12, color: secondaryText),
       ),
-      trailing: prefs.showAvatars && resolved.faculty.isNotEmpty
+      trailing: prefs.showAvatars && resolved.subject.facultyList.isNotEmpty
           ? FacultyAvatarStack(
-              facultyNames: resolved.faculty,
+              facultyNames: resolved.subject.facultyList,
               size: 24,
               borderColor: cardBg,
             )
